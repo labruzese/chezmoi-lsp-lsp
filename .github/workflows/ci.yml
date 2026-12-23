@@ -1,0 +1,51 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./... && go vet -tags e2e ./test/e2e
+      - run: go test -race ./...
+      - run: go test ./internal/tmpl -run '^$' -fuzz FuzzRender -fuzztime 20s
+      - run: go test ./internal/proxy -run '^$' -fuzz FuzzFilterEdits -fuzztime 20s
+  e2e:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        nvim: [v0.11.0, v0.13.0]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the real tools
+        run: |
+          set -eux
+          t="$RUNNER_TEMP/tools"
+          mkdir -p "$t"/{bin,nvim,luals,sc,cz}
+          fetch() { curl -fsSL --retry 3 "https://github.com/$1"; }
+          fetch neovim/neovim/releases/download/${NVIM}/nvim-linux-x86_64.tar.gz | tar xz -C "$t/nvim" --strip-components=1
+          fetch LuaLS/lua-language-server/releases/download/3.15.0/lua-language-server-3.15.0-linux-x64.tar.gz | tar xz -C "$t/luals"
+          fetch koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.linux.x86_64.tar.xz | tar xJ -C "$t/sc" --strip-components=1
+          fetch mvdan/sh/releases/download/v3.12.0/shfmt_v3.12.0_linux_amd64 > "$t/bin/shfmt"
+          fetch twpayne/chezmoi/releases/download/v2.75.0/chezmoi_2.75.0_linux_amd64.tar.gz | tar xz -C "$t/cz"
+          chmod +x "$t/bin/shfmt"
+          ln -s "$t/nvim/bin/nvim" "$t/luals/bin/lua-language-server" "$t/sc/shellcheck" "$t/cz/chezmoi" "$t/bin/"
+          npm install -g bash-language-server@5.8.1
+          echo "$t/bin" >> "$GITHUB_PATH"
+        env:
+          NVIM: ${{ matrix.nvim }}
+      - run: go test -tags e2e -v ./test/e2e

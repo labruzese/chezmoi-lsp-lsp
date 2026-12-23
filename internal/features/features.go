@@ -612,7 +612,14 @@ func (c *Context) Signature(off int) *SignatureHelp {
 			}
 			continue
 		}
-		if off > tok.End || tok.Kind == tmpl.TokRParen {
+		end := tok.End
+		for _, next := range t.tokens[i+1:] {
+			if !next.Joined || next.Kind != tmpl.TokField && next.Kind != tmpl.TokDot {
+				break
+			}
+			end = next.End
+		}
+		if off > end {
 			top.args++
 		}
 	}

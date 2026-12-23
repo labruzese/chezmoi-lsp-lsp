@@ -80,21 +80,31 @@ function M.is_template(bufnr)
   return false
 end
 
+local detecting = false
+
 --- The filetype of the file a template produces.
 ---@param path string
----@param bufnr integer
+---@param bufnr? integer
 ---@return string?
 local function detect(path, bufnr)
+  if detecting or not bufnr then
+    return nil -- called from vim.filetype.match() below
+  end
   -- Skip leading template lines, so that a #! line below them counts.
   local lines = vim.api.nvim_buf_get_lines(bufnr, 0, 50, false)
   while lines[1] and (lines[1]:match('^%s*{{.*}}%s*$') or lines[1]:match('^%s*$') or lines[1]:find('chezmoi:template:', 1, true)) do
     table.remove(lines, 1)
   end
-  local filetype = vim.filetype.match({ filename = M.target_path(path) })
-  if not filetype and #lines > 0 then
-    filetype = vim.filetype.match({ contents = lines })
-  end
-  return filetype
+  detecting = true
+  -- Some detectors for file names need the buffer; the contents take
+  -- precedence over it when nothing is known about the name.
+  local ok, filetype = pcall(vim.filetype.match, {
+    filename = M.target_path(path),
+    buf = bufnr,
+    contents = #lines > 0 and lines or { '' },
+  })
+  detecting = false
+  return ok and filetype or nil
 end
 
 local function add_filetypes()
