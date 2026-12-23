@@ -5,6 +5,7 @@ package e2e
 import (
 	"strings"
 	"testing"
+	"time"
 )
 
 const lua = `local M = {}
@@ -36,6 +37,13 @@ func TestLua(t *testing.T) {
 	h := newHome(t, nil)
 	c := h.start(t, object{}, "--", "lua-language-server")
 	f := c.open(h, "dot_config/nvim/init.lua.tmpl", "lua", lua)
+	// Until its workspace is loaded the server answers with the progress.
+	for deadline := time.Now().Add(20 * time.Second); strings.Contains(f.hover("print(clipboard, M.gree"), "Workspace loading"); {
+		if time.Now().After(deadline) {
+			t.Fatal("the workspace is still loading")
+		}
+		time.Sleep(100 * time.Millisecond)
+	}
 	f.expect()
 
 	if s := f.hover("print(clipboard, M.gree"); !strings.Contains(s, "name: string") {
