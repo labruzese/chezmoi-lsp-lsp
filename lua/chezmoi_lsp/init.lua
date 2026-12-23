@@ -8,9 +8,19 @@ local M = {}
 ---@field servers? (string|chezmoi_lsp.ServerOptions)[] names, or names mapped to options
 ---@field cmd? string[] how to run chezmoi-lsp-lsp, including flags
 ---@field filetype? boolean detect the filetype of templates, default true
+---@field highlight? boolean highlight templates with tree-sitter, default false
 
-local PREVIEW = 'chezmoi-lsp-lsp.preview'
 local SUFFIX = '_chezmoi'
+
+-- Used for servers that have no config of their own.
+local DEFAULTS = {
+  bashls = {
+    cmd = { 'bash-language-server', 'start' },
+    filetypes = { 'bash', 'sh' },
+    root_markers = { '.git' },
+    settings = { bashIde = { globPattern = '*@(.sh|.inc|.bash|.command)' } },
+  },
+}
 
 -- Attributes that chezmoi encodes in file and directory names.
 local ATTRIBUTES = {
@@ -117,6 +127,8 @@ local function add_filetypes()
       ['.*%.tmpl'] = { detect, { priority = 10 } },
       ['.*/%.chezmoitemplates/.*'] = { detect, { priority = 10 } },
     },
+    -- Close enough: patterns, comments, and ! to negate.
+    filename = { ['.chezmoiignore'] = 'gitignore', ['.chezmoiremove'] = 'gitignore' },
   })
 end
 
@@ -139,11 +151,27 @@ local function find_root(config, bufnr, on_dir)
   end
 end
 
+--- The source tree, or failing that the directory, of a template.
+---@param bufnr integer
+---@return string
+local function source_root(bufnr)
+  return vim.fs.root(bufnr, { '.chezmoiroot', '.chezmoitemplates', '.git' })
+    or vim.fs.dirname(vim.fs.normalize(vim.api.nvim_buf_get_name(bufnr)))
+end
+
+--- Sets up a wrapped copy of a server for templates and keeps the original
+--- away from them.
 ---@param name string
 ---@param options chezmoi_lsp.ServerOptions
----@param wrapper string[]
+---@param wrapper string[]? nil if chezmoi-lsp-lsp is not installed
+---@return (fun(filetype: string): boolean)? handles whether it is used for a filetype
 local function wrap(name, options, wrapper)
   local base = vim.lsp.config[name]
+  local own = not base and DEFAULTS[name] ~= nil
+  if own then
+    vim.lsp.config(name, DEFAULTS[name])
+    base = vim.lsp.config[name]
+  end
   if not base or type(base.cmd) ~= 'table' then
     vim.notify(
       ('chezmoi_lsp: %s'):format(base and name .. ' has no plain command line to wrap' or 'no LSP config named ' .. name),
@@ -152,6 +180,24 @@ local function wrap(name, options, wrapper)
     return
   end
   base = vim.deepcopy(base)
+
+  -- Keep the unwrapped server away from templates.
+  vim.lsp.config(name, {
+    root_dir = function(bufnr, on_dir)
+      if not M.is_template(bufnr) then
+        find_root(base, bufnr, on_dir)
+      end
+    end,
+  })
+  if vim.fn.executable(base.cmd[1]) == 0 then
+    return -- the template features work without it
+  end
+  if own then
+    vim.lsp.enable(name)
+  end
+  if not wrapper then
+    return
+  end
 
   local filetypes = vim.deepcopy(options.filetypes or base.filetypes)
   if filetypes then
@@ -171,13 +217,10 @@ local function wrap(name, options, wrapper)
     if not M.is_template(bufnr) then
       return
     end
-    -- The source tree is a better root than whatever the server looks for.
-    local root = vim.fs.root(bufnr, { '.chezmoiroot', '.chezmoitemplates', '.git' })
-    if root then
-      on_dir(root)
-    else
-      find_root(base, bufnr, on_dir)
-    end
+    -- The server's own rule first: it finds settings such as .luarc.json.
+    find_root(base, bufnr, function(dir)
+      on_dir(dir or source_root(bufnr))
+    end)
   end
   local get_language_id = base.get_language_id
   wrapped.get_language_id = function(bufnr, filetype)
@@ -185,65 +228,55 @@ local function wrap(name, options, wrapper)
     return get_language_id and get_language_id(bufnr, filetype) or filetype
   end
   vim.lsp.config(name .. SUFFIX, wrapped)
-
-  -- Keep the unwrapped server away from templates.
-  vim.lsp.config(name, {
-    root_dir = function(bufnr, on_dir)
-      if not M.is_template(bufnr) then
-        find_root(base, bufnr, on_dir)
-      end
-    end,
-  })
   vim.lsp.enable(name .. SUFFIX)
+  return function(filetype)
+    return not filetypes or vim.list_contains(filetypes, filetype)
+  end
 end
 
---- Shows what chezmoi makes of the current buffer. This executes the template.
----@param bufnr? integer
-function M.preview(bufnr)
-  bufnr = bufnr or vim.api.nvim_get_current_buf()
-  local client ---@type vim.lsp.Client?
-  for _, c in ipairs(vim.lsp.get_clients({ bufnr = bufnr })) do
-    local provider = c.server_capabilities.executeCommandProvider
-    if provider and vim.list_contains(provider.commands or {}, PREVIEW) then
-      client = c
-      break
+--- Runs chezmoi-lsp-lsp on its own for templates that no server handles.
+---@param wrapper string[]
+---@param handled (fun(filetype: string): boolean)[]
+local function add_template_only(wrapper, handled)
+  vim.lsp.config('chezmoi', {
+    cmd = wrapper,
+    root_dir = function(bufnr, on_dir)
+      if not M.is_template(bufnr) then
+        return
+      end
+      for _, handles in ipairs(handled) do
+        if handles(vim.bo[bufnr].filetype) then
+          return
+        end
+      end
+      on_dir(source_root(bufnr))
+    end,
+    get_language_id = function(_, filetype)
+      return without_marker(filetype)
+    end,
+  })
+  vim.lsp.enable('chezmoi')
+end
+
+--- Finds chezmoi-lsp-lsp, also where Go installs programs and where a plugin
+--- manager may have built it.
+---@return string?
+local function find_binary()
+  local name = 'chezmoi-lsp-lsp'
+  local candidates = {
+    name,
+    vim.fs.joinpath(vim.fs.dirname(debug.getinfo(1, 'S').source:sub(2)), '../../bin', name),
+  }
+  if vim.env.GOBIN then
+    table.insert(candidates, vim.fs.joinpath(vim.env.GOBIN, name))
+  end
+  local gopath = vim.env.GOPATH and vim.split(vim.env.GOPATH, ':')[1] or vim.fs.joinpath(vim.uv.os_homedir(), 'go')
+  table.insert(candidates, vim.fs.joinpath(gopath, 'bin', name))
+  for _, path in ipairs(candidates) do
+    if vim.fn.executable(path) == 1 then
+      return path
     end
   end
-  if not client then
-    vim.notify('chezmoi_lsp: no wrapped language server with preview support is attached', vim.log.levels.ERROR)
-    return
-  end
-  local filetype = without_marker(vim.bo[bufnr].filetype)
-  local params = { command = PREVIEW, arguments = { vim.uri_from_bufnr(bufnr) } }
-  client:request('workspace/executeCommand', params, function(err, result)
-    if err then
-      vim.notify('chezmoi: ' .. err.message, vim.log.levels.ERROR)
-      return
-    end
-    local lines = vim.split(result.text, '\n', { plain = true })
-    if lines[#lines] == '' then
-      table.remove(lines)
-    end
-    local name = 'chezmoi-preview://' .. vim.api.nvim_buf_get_name(bufnr)
-    local preview = vim.fn.bufnr('^' .. vim.fn.escape(name, '\\*?[]{}^$.~') .. '$')
-    if preview == -1 then
-      preview = vim.api.nvim_create_buf(false, true)
-      vim.api.nvim_buf_set_name(preview, name)
-    end
-    -- The result may hold secrets: keep it out of swap, undo and shada files.
-    vim.bo[preview].buftype = 'nofile'
-    vim.bo[preview].bufhidden = 'wipe'
-    vim.bo[preview].swapfile = false
-    vim.bo[preview].undofile = false
-    vim.bo[preview].modifiable = true
-    vim.api.nvim_buf_set_lines(preview, 0, -1, false, lines)
-    vim.bo[preview].modifiable = false
-    if vim.fn.bufwinid(preview) == -1 then
-      vim.api.nvim_open_win(preview, false, { split = 'right' })
-    end
-    -- Highlighting without the filetype, which would start language servers.
-    vim.bo[preview].syntax = filetype
-  end, bufnr)
 end
 
 --- Call this after configuring the servers with vim.lsp.config().
@@ -254,24 +287,38 @@ function M.setup(options)
     vim.notify('chezmoi_lsp needs Neovim 0.11 or later', vim.log.levels.ERROR)
     return
   end
-  local wrapper = options.cmd or { 'chezmoi-lsp-lsp' }
-  if vim.fn.executable(wrapper[1]) == 0 then
-    vim.notify('chezmoi_lsp: cannot run ' .. wrapper[1], vim.log.levels.ERROR)
-    return
-  end
   if options.filetype ~= false then
     add_filetypes()
   end
+  if options.highlight then
+    require('chezmoi_lsp.highlight').setup(M.is_template, without_marker)
+  end
+
+  local wrapper = options.cmd
+  if not wrapper then
+    local binary = find_binary()
+    wrapper = binary and { binary }
+  elseif vim.fn.executable(wrapper[1]) == 0 then
+    wrapper = nil
+  end
+  if not wrapper then
+    local name = options.cmd and options.cmd[1] or 'chezmoi-lsp-lsp'
+    vim.notify('chezmoi_lsp: cannot find ' .. name .. ', see the README', vim.log.levels.WARN)
+  end
+  local handled = {}
   for key, value in pairs(options.servers or {}) do
     if type(key) == 'number' then
-      wrap(value --[[@as string]], {}, wrapper)
+      handled[#handled + 1] = wrap(value --[[@as string]], {}, wrapper)
     else
-      wrap(key, value, wrapper)
+      handled[#handled + 1] = wrap(key, value, wrapper)
     end
   end
-  vim.api.nvim_create_user_command('ChezmoiPreview', function()
-    M.preview()
-  end, { desc = 'Execute the current chezmoi template and show the result' })
+  if wrapper then
+    add_template_only(wrapper, handled)
+  end
+  local commands = require('chezmoi_lsp.commands')
+  commands.setup(without_marker)
+  M.preview, M.compare, M.diff, M.dim = commands.preview, commands.compare, commands.diff, commands.dim
 end
 
 return M
