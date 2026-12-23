@@ -16,13 +16,18 @@ type Profile struct {
 	Ext string
 	// Fill chooses the filler for actions that produce output.
 	Fill tmpl.FillFunc
-	// noise lists diagnostic codes that are meaningless when they touch filler.
-	noise map[string]bool
+	// noise lists diagnostic codes that are meaningless when they touch filler,
+	// lineNoise those that are when there is filler on the same line.
+	noise, lineNoise map[string]bool
 }
 
 // Noise reports whether a diagnostic with this code should be dropped when its
-// range touches a template action.
-func (p *Profile) Noise(code string) bool { return p.noise[strings.TrimPrefix(code, "SC")] }
+// range touches a template action (touch) or when there is an action on one of
+// its lines (line).
+func (p *Profile) Noise(code string) (touch, line bool) {
+	code = strings.TrimPrefix(code, "SC")
+	return p.noise[code], p.lineNoise[code]
+}
 
 func set(items ...string) map[string]bool {
 	m := map[string]bool{}
@@ -32,20 +37,26 @@ func set(items ...string) map[string]bool {
 	return m
 }
 
-var shellNoise = set(
-	"2034", "2154", // unused, unassigned
-	"2050", "2078", "2157", "2158", "2159", "2160", "2161", // constant tests
-	"2170", "2193", "2194", // not a number, never equal, constant case word
-	"2043", "2066", // loop runs once
-	"2037", "2209", "2288", // looks like a command name
+var (
+	shellNoise = set(
+		"2034", "2154", // unused, unassigned
+		"2037", "2209", "2288", // looks like a command name
+	)
+	// ShellCheck reports these at the operator, not at the operand.
+	shellLineNoise = set(
+		"2050", "2078", "2157", "2158", "2159", "2160", "2161", // constant tests
+		"2170", "2193", "2194", // not a number, never equal, constant case word
+		"2043", "2066", // loop runs once
+	)
 )
 
 var (
-	shell = &Profile{Name: "shell", Fill: fillShell, noise: shellNoise}
-	zsh   = &Profile{Name: "zsh", Ext: ".zsh", Fill: fillShell, noise: shellNoise}
+	shell = &Profile{Name: "shell", Fill: fillShell, noise: shellNoise, lineNoise: shellLineNoise}
+	zsh   = &Profile{Name: "zsh", Ext: ".zsh", Fill: fillShell, noise: shellNoise, lineNoise: shellLineNoise}
 	lua   = &Profile{Name: "lua", Ext: ".lua", Fill: fillLua, noise: set(
 		"undefined-global", "lowercase-global", "undefined-field", "need-check-nil",
 		"param-type-mismatch", "assign-type-mismatch", "return-type-mismatch", "cast-local-type",
+		"trailing-space",
 	)}
 	data    = &Profile{Name: "data", Fill: fillData}
 	generic = &Profile{Name: "generic", Fill: fillGeneric}

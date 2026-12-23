@@ -119,7 +119,16 @@ func (s *snapshot) keepDiagnostic(view *tmpl.View, d object) bool {
 	if view.Within(span) {
 		return false
 	}
-	return !(s.profile.Noise(codeString(d["code"])) && view.Touches(span))
+	touch, line := s.profile.Noise(codeString(d["code"]))
+	if touch && view.Touches(span) {
+		return false
+	}
+	if line {
+		first := s.doc.Lines.LineSpan(r.Start.Line)
+		last := s.doc.Lines.LineSpan(r.End.Line)
+		return !view.Touches(tmpl.Span{Start: first.Start, End: last.End})
+	}
+	return true
 }
 
 func (s *snapshot) filterDiagnostics(diagnostics []any) []any {
