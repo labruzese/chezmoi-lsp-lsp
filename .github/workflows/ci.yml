@@ -45,6 +45,13 @@ jobs:
           chmod +x "$t/bin/shfmt"
           ln -s "$t/nvim/bin/nvim" "$t/luals/bin/lua-language-server" "$t/sc/shellcheck" "$t/cz/chezmoi" "$t/bin/"
           npm install -g bash-language-server@5.8.1
+          sudo apt-get update && sudo apt-get install -y zsh
+          g="$t/gotmpl"
+          mkdir -p "$g"/{src,parser,queries/gotmpl}
+          fetch ngalaiko/tree-sitter-go-template/archive/06b2fd2ac32a7be71cdcf925eeeb868a68e2acde.tar.gz | tar xz -C "$g/src" --strip-components=1
+          cc -O1 -shared -fPIC -I "$g/src/src" "$g/src/src/parser.c" -o "$g/parser/gotmpl.so"
+          cp "$g/src/queries/highlights.scm" "$g/queries/gotmpl/"
+          echo "GOTMPL=$g" >> "$GITHUB_ENV"
           echo "$t/bin" >> "$GITHUB_PATH"
         env:
           NVIM: ${{ matrix.nvim }}

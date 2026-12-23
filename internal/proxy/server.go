@@ -58,6 +58,10 @@ type document struct {
 	*snapshot
 	base snapshot // fields that do not depend on the text
 	env  chezmoi.Env
+	// loading counts the queries for env under way, waiting holds what needs
+	// their result.
+	loading int
+	waiting []func()
 
 	templates   map[string]string
 	templatesAt time.Time
@@ -648,12 +652,19 @@ func (s *Server) loadEnv(d *document, fresh bool, post func(func())) {
 		return
 	}
 	path := d.path
+	d.loading++
 	go func() {
 		env := s.cli.Env(path, fresh)
 		post(func() {
 			d.env, d.templatesAt = env, time.Time{}
 			if s.docs[uriKey(d.uri)] == d {
 				s.publish(d)
+			}
+			if d.loading--; d.loading == 0 {
+				for _, f := range d.waiting {
+					f()
+				}
+				d.waiting = nil
 			}
 		})
 	}()

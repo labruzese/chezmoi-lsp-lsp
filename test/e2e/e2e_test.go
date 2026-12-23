@@ -60,7 +60,7 @@ func newHome(t *testing.T, files map[string]string) *home {
 	h := &home{dir: dir, source: filepath.Join(dir, ".local/share/chezmoi")}
 	h.env = append(os.Environ(), "HOME="+dir, "XDG_CONFIG_HOME="+dir+"/.config", "XDG_DATA_HOME="+dir+"/.local/share",
 		"XDG_STATE_HOME="+dir+"/.local/state", "XDG_CACHE_HOME="+dir+"/.cache", "GORACE=atexit_sleep_ms=0")
-	h.write(t, ".config/chezmoi/chezmoi.toml", "[data]\nemail = \"me@example.com\"\n[data.git]\nname = \"Me\"\n")
+	h.write(t, ".config/chezmoi/chezmoi.toml", "[data]\nemail = \"me@example.com\"\nmachine = \"desktop\"\n[data.git]\nname = \"Me\"\n")
 	h.write(t, ".local/share/chezmoi/.chezmoitemplates/shared", "echo shared\n")
 	for name, text := range files {
 		h.write(t, ".local/share/chezmoi/"+name, text)

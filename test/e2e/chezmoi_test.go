@@ -46,3 +46,58 @@ func TestChezmoi(t *testing.T) {
 		t.Error("the preview did not execute the template")
 	}
 }
+
+// TestMachines uses the template features on their own.
+func TestMachines(t *testing.T) {
+	need(t, "chezmoi")
+	t.Parallel()
+	const foot = `{{- if eq .machine "laptop" }}
+size=8
+{{- else }}
+size=10
+{{- end }}
+name={{ .git.name }}
+`
+	h := newHome(t, map[string]string{
+		"private_dot_config/foot/foot.ini.tmpl": foot,
+		"dot_zshenv.tmpl":                       "{{ if eq .machine \"laptop\" }}{{ else if eq .machine \"server\" }}{{ end }}\n",
+		".chezmoiignore":                        "{{ if ne .machine \"laptop\" }}\nx\n{{ end }}\n",
+	})
+	c := h.start(t, object{})
+	f := c.open(h, "private_dot_config/foot/foot.ini.tmpl", "dosini", foot)
+	f.expect()
+	if got := f.labels(`eq .machine "`); !got["laptop"] || !got["server"] || !got["desktop"] || len(got) != 3 {
+		t.Errorf("completion: %v", got)
+	}
+	if s := f.hover("eq .mach"); !strings.Contains(s, "desktop") || !strings.Contains(s, "in 3 files") {
+		t.Errorf("hover: %s", s)
+	}
+	p := f.at("eq .mach")
+	p["context"] = object{"includeDeclaration": false}
+	if list, _ := c.request("textDocument/references", p).([]any); len(list) != 4 {
+		t.Errorf("references: %v", list)
+	}
+	list, _ := c.request("textDocument/definition", f.at("eq .mach")).([]any)
+	if len(list) != 1 || !strings.HasSuffix(list[0].(object)["uri"].(string), "/.config/chezmoi/chezmoi.toml") ||
+		list[0].(object)["range"].(object)["start"].(object)["line"] != 2.0 {
+		t.Errorf("definition: %v", list)
+	}
+
+	run := func(command string, args ...any) object {
+		r, _ := c.request("workspace/executeCommand", object{"command": "chezmoi-lsp-lsp." + command, "arguments": append([]any{f.uri}, args...)}).(object)
+		return r
+	}
+	if r := run("preview"); r["text"] != "\nsize=10\nname=Me\n" {
+		t.Errorf("preview: %q", r["text"])
+	}
+	if r := run("preview", object{"machine": "laptop", "git.name": "You"}); r["text"] != "\nsize=8\nname=You\n" {
+		t.Errorf("preview for another machine: %q", r["text"])
+	}
+
+	if r := run("target"); r["path"] != filepath.Join(h.dir, ".config/foot/foot.ini") {
+		t.Errorf("target: %v", r)
+	}
+
+	f.change("{{ if eq .machine \"latpop\" }}{{ end }}\n")
+	f.expect(`0:18 unusual-value .*"laptop"`)
+}

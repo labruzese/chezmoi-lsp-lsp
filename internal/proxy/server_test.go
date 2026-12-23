@@ -515,20 +515,27 @@ func TestChezmoiCommands(t *testing.T) {
 echo "$*" >>`+log+`
 case "$*" in
 *source-path*) echo `+src+` ;;
-*data*) echo '{"name": "me", "chezmoi": {"os": "linux"}}' ;;
+*data*) sleep 0.3; echo '{"name": "me", "chezmoi": {"os": "linux"}}' ;;
 *execute-template*) printf 'rendered:'; cat ;;
 *target-path*) echo /home/me/.a.sh ;;
 esac
 `), 0o755)
 	e := startEditor(t, "plain", Options{Chezmoi: script})
 	uri := pathURI(filepath.Join(src, "dot_a.sh.tmpl"))
+	// This has to wait for the data.
+	early := pathURI(filepath.Join(src, "dot_b.sh.tmpl"))
+	e.open(early, "sh", `{{ if eq .name "you" }}x{{ end }}`)
+	r := asObject(e.request("workspace/executeCommand", object{"command": InactiveCommand, "arguments": []any{early}}))
+	if len(asList(r["ranges"])) != 1 {
+		t.Errorf("inactive: %v", r)
+	}
 	e.open(uri, "sh", "{{ .name }}{{ .nam }}{{ output \"touch\" \"x\" }}")
 	e.diagnostics(uri, "0:14 .nam is not in the template data of this machine")
 	calls, _ := os.ReadFile(log)
 	if strings.Contains(string(calls), "execute-template") {
 		t.Fatalf("a template was executed without being asked: %s", calls)
 	}
-	r := asObject(e.request("workspace/executeCommand", object{"command": PreviewCommand, "arguments": []any{uri}}))
+	r = asObject(e.request("workspace/executeCommand", object{"command": PreviewCommand, "arguments": []any{uri}}))
 	if !strings.HasPrefix(asString(r["text"]), "rendered:{{ .name }}") {
 		t.Errorf("preview: %v", r)
 	}
@@ -603,7 +610,7 @@ func TestZsh(t *testing.T) {
 n=$(grep -n -m1 -e bad -e open)
 case "$n" in
 *bad*) echo "/dev/stdin:${n%%:*}: parse error near bad" >&2; exit 1 ;;
-*open*) printf "%s\n" "/dev/stdin:5: parse error near ` + "\\`\\\\n'" + `" >&2; exit 1 ;;
+*open*) printf "%s\n" "/dev/stdin:5: parse error near `+"\\`\\\\n'"+`" >&2; exit 1 ;;
 esac
 `), 0o755)
 	e := startEditor(t, "", Options{Command: []string{}, Zsh: script})

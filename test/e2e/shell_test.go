@@ -3,6 +3,7 @@
 package e2e
 
 import (
+	"os"
 	"strings"
 	"testing"
 )
@@ -83,7 +84,7 @@ func TestShell(t *testing.T) {
 }
 
 func TestZsh(t *testing.T) {
-	need(t, "bash-language-server", "shellcheck")
+	need(t, "bash-language-server", "shellcheck", "zsh")
 	t.Parallel()
 	h := newHome(t, nil)
 	c := h.start(t, object{}, "--", "bash-language-server", "start")
@@ -91,5 +92,34 @@ func TestZsh(t *testing.T) {
 	f.expect()
 	if got := f.labels("gree"); !got["greet"] {
 		t.Errorf("completion: %v", got)
+	}
+
+	// The real zsh checks each branch, and executes nothing.
+	marker := h.dir + "/executed"
+	rc := `export TERM=foot
+plugins=(
+    vi-mode
+    extract
+)
+{{- if eq .machine "desktop" }}
+[[ ! -r "$HOME/init.zsh" ]] || source "$HOME/init.zsh"
+{{- else if eq .machine "laptop" }}
+if [ -z "${SSH_CONNECTION}" ]; then
+    echo laptop
+fi
+{{- else if eq .machine "server" }}
+{{- end }}
+PROMPT='%(?.%f.%F{red}<%?>%f)'"$PROMPT"
+x=$(touch ` + marker + `)
+touch ` + marker + `
+`
+	f.change(rc)
+	f.expect()
+	f.change(strings.Replace(rc, "    echo laptop\nfi\n", "    echo laptop\n", 1))
+	f.expect(`14:0 .*unexpected end of file`)
+	f.change(strings.Replace(rc, "    echo laptop\nfi\n", "    echo laptop\nfi\ndone\n", 1))
+	f.expect("11:0 .*parse error near `done'")
+	if _, err := os.Stat(marker); err == nil {
+		t.Error("checking the syntax executed the file")
 	}
 }

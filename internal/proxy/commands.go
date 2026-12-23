@@ -48,16 +48,23 @@ func (s *Server) command(id json.RawMessage, name string, args []any, post func(
 		}
 	}
 
+	var answer func()
 	switch name {
 	case ChoicesCommand:
-		s.respond(id, s.context(d).Choices())
-		return true
+		answer = func() { s.respond(id, s.context(d).Choices()) }
 	case InactiveCommand:
 		var data map[string]any
 		if len(overrides) > 0 {
 			data = chezmoi.Nest(overrides) // nothing else is known of other machines
 		}
-		s.respond(id, object{"version": d.version, "ranges": s.context(d).Inactive(data)})
+		answer = func() { s.respond(id, object{"version": d.version, "ranges": s.context(d).Inactive(data)}) }
+	}
+	if answer != nil {
+		if d.loading > 0 {
+			d.waiting = append(d.waiting, answer)
+		} else {
+			answer()
+		}
 		return true
 	}
 
