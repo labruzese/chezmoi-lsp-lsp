@@ -4,6 +4,7 @@ package features
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"sort"
@@ -23,6 +24,9 @@ type Context struct {
 	Env     chezmoi.Env
 	// Templates maps the names of shared templates to paths.
 	Templates map[string]string
+	// Uses lists the uses of data keys in the source tree. If it is nil only
+	// those in this file are known.
+	Uses func() []Use
 }
 
 // LSP result types, reduced to the fields used here.
@@ -272,6 +276,12 @@ func (c *Context) Complete(off int) []CompletionItem {
 				}
 				add(tmpl.Span{Start: cur.Start + 1, End: end}, CompletionItem{Label: name, Kind: kind})
 			}
+		} else if key, ok := comparedAt(t, *cur); ok {
+			end := off
+			if !cur.Unterminated {
+				end = cur.End - 1
+			}
+			c.completeValue(key, tmpl.Span{Start: cur.Start + 1, End: end}, add)
 		}
 		return items
 	}
@@ -357,6 +367,48 @@ func (c *Context) Complete(off int) []CompletionItem {
 	}
 	sort.SliceStable(items, func(i, j int) bool { return items[i].SortText < items[j].SortText })
 	return items
+}
+
+// completeValue offers what key is compared with elsewhere, and its value on
+// this machine.
+func (c *Context) completeValue(key string, span tmpl.Span, add func(tmpl.Span, CompletionItem)) {
+	here := c.Doc.Lines.Range(tmpl.Span{Start: span.Start - 1, End: span.Start}).Start
+	var uses []Use
+	for _, u := range c.uses() {
+		if u.Path != c.Path || u.Range.Start != here { // not what is being typed
+			uses = append(uses, u)
+		}
+	}
+	current, known := c.current(key)
+	values := valuesOf(uses, key)
+	if known {
+		found := false
+		for _, v := range values {
+			found = found || v.Value == current
+		}
+		if !found {
+			values = append(values, Value{Value: current})
+		}
+	}
+	for i, v := range values {
+		if v.Value == "" || strings.ContainsAny(v.Value, "\"\\`\n") {
+			continue
+		}
+		item := CompletionItem{Label: v.Value, Kind: kindValue, SortText: fmt.Sprintf("%04d", i)}
+		if known && v.Value == current {
+			item.Detail = "this machine"
+		} else {
+			item.Detail = countFiles(v.Files)
+		}
+		add(span, item)
+	}
+}
+
+func countFiles(n int) string {
+	if n == 1 {
+		return "1 file"
+	}
+	return fmt.Sprint(n, " files")
 }
 
 func takesTemplate(t tmpl.Token) bool {
@@ -513,6 +565,9 @@ func (c *Context) Hover(off int) *Hover {
 					return show(tok.Span, "Shared template `"+path+"`")
 				}
 			}
+			if key, ok := comparedAt(t, tok); ok {
+				return show(tok.Span, c.describeValue(key, tok.Value()))
+			}
 		case tmpl.TokField, tmpl.TokVariable:
 			return c.hoverPath(t, off, show)
 		}
@@ -520,18 +575,19 @@ func (c *Context) Hover(off int) *Hover {
 	return nil
 }
 
-func (c *Context) hoverPath(t *target, off int, show func(tmpl.Span, string) *Hover) *Hover {
+// pathAt returns the full path of the key at off, up to the cursor, and its
+// place. It is nil if there is none whose origin is known.
+func (c *Context) pathAt(t *target, off int) ([]string, tmpl.Span) {
 	for _, p := range tmpl.Paths(t.tokens) {
 		if off < p.Span.Start || off >= p.Span.End {
 			continue
 		}
 		base := t.scope.Resolve(p)
 		if !base.Known {
-			return nil
+			break
 		}
 		path := append([]string{}, base.Path...)
 		span := p.Span
-		// Only the part up to the cursor counts.
 		for _, f := range p.Fields {
 			if f.Start > off {
 				break
@@ -539,26 +595,66 @@ func (c *Context) hoverPath(t *target, off int, show func(tmpl.Span, string) *Ho
 			path = append(path, f.Text[1:])
 			span.End = f.End
 		}
-		if len(path) == 0 {
-			return show(span, "The template data")
-		}
-		text := "`." + strings.Join(path, ".") + "`"
-		value, found, _ := lookup(c.Env.Data, path)
-		doc := chezmoi.FindVariable(path)
-		switch {
-		case found:
-			text += " " + typeName(value) + "\n\n```json\n" + formatValue(value) + "\n```"
-		case doc != nil && c.Dialect == chezmoi.Chezmoi:
-			text += " " + doc.Type
-		default:
-			return nil
-		}
-		if doc != nil && c.Dialect == chezmoi.Chezmoi {
-			text += "\n\n" + doc.Doc
-		}
-		return show(span, text)
+		return path, span
 	}
-	return nil
+	return nil, tmpl.Span{}
+}
+
+func (c *Context) hoverPath(t *target, off int, show func(tmpl.Span, string) *Hover) *Hover {
+	path, span := c.pathAt(t, off)
+	if path == nil {
+		return nil
+	}
+	if len(path) == 0 {
+		return show(span, "The template data")
+	}
+	key := strings.Join(path, ".")
+	text := "`." + key + "`"
+	value, found, _ := lookup(c.Env.Data, path)
+	doc := chezmoi.FindVariable(path)
+	if c.Dialect != chezmoi.Chezmoi {
+		doc = nil
+	}
+	var compared []string
+	for _, v := range valuesOf(c.uses(), key) {
+		compared = append(compared, fmt.Sprintf("- `%q` in %s", v.Value, countFiles(v.Files)))
+	}
+	switch {
+	case found:
+		text += " " + typeName(value) + "\n\n```json\n" + formatValue(value) + "\n```"
+	case doc != nil:
+		text += " " + doc.Type
+	case len(compared) == 0:
+		return nil
+	case c.Env.Data != nil:
+		text += "\n\nNot in the template data of this machine."
+	}
+	if doc != nil {
+		text += "\n\n" + doc.Doc
+	}
+	if len(compared) > 0 {
+		text += "\n\nCompared with:\n" + strings.Join(compared, "\n")
+	}
+	return show(span, text)
+}
+
+// describeValue explains a string that key is compared with.
+func (c *Context) describeValue(key, value string) string {
+	files := 0
+	for _, v := range valuesOf(c.uses(), key) {
+		if v.Value == value {
+			files = v.Files
+		}
+	}
+	text := fmt.Sprintf("`.%s` is compared with `%q` in %s.", key, value, countFiles(files))
+	if current, ok := c.current(key); ok {
+		if current == value {
+			text += "\n\nThis is the value on this machine."
+		} else {
+			text += fmt.Sprintf("\n\nOn this machine it is `%q`.", current)
+		}
+	}
+	return text
 }
 
 // Signature describes the innermost function call around off.
@@ -653,6 +749,16 @@ func (c *Context) Definition(off int) []Location {
 	t := c.at(off)
 	if t == nil {
 		return nil
+	}
+	if path, _ := c.pathAt(t, off); len(path) > 0 && path[0] != "chezmoi" && c.Dialect == chezmoi.Chezmoi {
+		var out []Location
+		for _, p := range chezmoi.FindKey(c.Env, path) {
+			line := tmpl.Position{Line: p.Line}
+			out = append(out, Location{p.Path, tmpl.Range{Start: line, End: line}})
+		}
+		if out != nil {
+			return out
+		}
 	}
 	for i, tok := range t.tokens {
 		if off < tok.Start || off > tok.End {

@@ -1,6 +1,7 @@
 package features
 
 import (
+	"fmt"
 	"regexp"
 	"sort"
 	"strings"
@@ -38,6 +39,7 @@ func (c *Context) Diagnose() []Diagnostic {
 	functions := chezmoi.Functions(c.Dialect)
 	defined := c.defined()
 	checkKeys := c.checkKeys()
+	var uses []Use
 	for i := range d.Actions {
 		a := &d.Actions[i]
 		if !a.Closed || a.Kind == tmpl.Comment {
@@ -76,6 +78,20 @@ func (c *Context) Diagnose() []Diagnostic {
 		}
 		if checkKeys {
 			c.checkPaths(&scope, tokens, add)
+		}
+		if c.Dialect != chezmoi.Chezmoi {
+			continue
+		}
+		for _, cmp := range comparisons(&scope, tokens) {
+			if uses == nil {
+				uses = c.uses()
+			}
+			key := strings.Join(cmp.key, ".")
+			for _, v := range cmp.values {
+				if meant, ok := c.misspelt(uses, key, v.Value()); ok {
+					add(v.Span, severityWarning, "unusual-value", fmt.Sprintf(".%s is compared with %q only here; did you mean %q?", key, v.Value(), meant))
+				}
+			}
 		}
 	}
 

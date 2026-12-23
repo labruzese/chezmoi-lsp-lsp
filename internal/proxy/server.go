@@ -18,12 +18,25 @@ import (
 	"github.com/labruzese/chezmoi-lsp-lsp/internal/tmpl"
 )
 
-// PreviewCommand is the workspace/executeCommand command that renders a file.
-const PreviewCommand = "chezmoi-lsp-lsp.preview"
+// Commands for workspace/executeCommand. The first argument is always the URI
+// of an open template.
+const (
+	// PreviewCommand renders the file. The second argument may be an object
+	// that maps data keys, joined with dots, to other values.
+	PreviewCommand = "chezmoi-lsp-lsp.preview"
+	// TargetCommand returns the path of the file that chezmoi writes.
+	TargetCommand = "chezmoi-lsp-lsp.target"
+	// ChoicesCommand lists the data keys that templates compare with strings.
+	ChoicesCommand = "chezmoi-lsp-lsp.choices"
+	// InactiveCommand lists the ranges that do not apply to this machine or,
+	// with a second argument as above, to another one.
+	InactiveCommand = "chezmoi-lsp-lsp.inactive"
+)
 
 // Options configure a Server.
 type Options struct {
-	// Command starts the wrapped server.
+	// Command starts the wrapped server. If it is empty there are only the
+	// template features.
 	Command []string
 	Dialect chezmoi.Dialect
 	// MaxVariants limits how many combinations of branches are checked;
@@ -31,7 +44,9 @@ type Options struct {
 	MaxVariants int
 	// Chezmoi is the chezmoi binary, or empty.
 	Chezmoi string
-	Logf    func(format string, args ...any)
+	// Zsh is the zsh binary that checks zsh templates, or empty.
+	Zsh  string
+	Logf func(format string, args ...any)
 	// Stderr receives the wrapped server's standard error.
 	Stderr io.Writer
 	// Version is reported to the editor.
@@ -52,6 +67,9 @@ type document struct {
 	childDiagnostics   []any
 	variantDiagnostics []any
 	branching          bool
+
+	zshDiagnostics []any
+	cancelZsh      context.CancelFunc
 }
 
 // pending is a request forwarded to the wrapped server.
@@ -66,7 +84,10 @@ type Server struct {
 	opts   Options
 	client *jsonrpc.Writer
 	events chan func()
-	cli    *chezmoi.CLI
+	// postEvent runs a function on the goroutine of Run.
+	postEvent func(func())
+	index     features.Index
+	cli       *chezmoi.CLI
 
 	child     *process
 	childCaps object
@@ -127,15 +148,18 @@ func (s *Server) Run(in io.Reader, out io.Writer) int {
 	s.client = jsonrpc.NewWriter(struct{ io.Writer }{out})
 	quit := make(chan struct{})
 	postEvent := func(f func()) { s.post(quit, f) }
+	s.postEvent = postEvent
 	s.exitCode = 1 // unless the editor shuts down properly
 
-	child, err := startProcess(s.opts.Command, s.opts.Stderr,
-		func(m *jsonrpc.Message) { postEvent(func() { s.fromChild(m) }) },
-		func(err error) { postEvent(func() { s.childExited(err) }) })
-	if err != nil {
-		s.opts.Logf("cannot start %s: %v", s.opts.Command[0], err)
+	if len(s.opts.Command) > 0 {
+		child, err := startProcess(s.opts.Command, s.opts.Stderr,
+			func(m *jsonrpc.Message) { postEvent(func() { s.fromChild(m) }) },
+			func(err error) { postEvent(func() { s.childExited(err) }) })
+		if err != nil {
+			s.opts.Logf("cannot start %s: %v", s.opts.Command[0], err)
+		}
+		s.child = child
 	}
-	s.child = child
 
 	go func() {
 		r := jsonrpc.NewReader(in)
@@ -158,6 +182,11 @@ func (s *Server) Run(in io.Reader, out io.Writer) int {
 	close(quit)
 	for _, cancel := range s.previews {
 		cancel()
+	}
+	for _, d := range s.docs {
+		if d.cancelZsh != nil {
+			d.cancelZsh()
+		}
 	}
 	s.stopChecker()
 	if s.child != nil {
@@ -263,6 +292,8 @@ func (s *Server) capable(method string) bool {
 		return has("signatureHelpProvider")
 	case "textDocument/definition":
 		return has("definitionProvider")
+	case "textDocument/references":
+		return has("referencesProvider")
 	case "workspace/executeCommand":
 		return has("executeCommandProvider")
 	}
@@ -293,8 +324,7 @@ func (s *Server) clientRequest(m *jsonrpc.Message, post func(func())) {
 	}
 
 	params := asObject(decode(m.Params))
-	if m.Method == "workspace/executeCommand" && asString(params["command"]) == PreviewCommand {
-		s.preview(m.ID, asList(params["arguments"]), post)
+	if m.Method == "workspace/executeCommand" && s.command(m.ID, asString(params["command"]), asList(params["arguments"]), post) {
 		return
 	}
 	if m.Method == "completionItem/resolve" {
@@ -388,17 +418,27 @@ func (s *Server) templateRequest(d *document, method string, off int) any {
 			return h
 		}
 	case "textDocument/definition":
-		out := []object{}
-		for _, l := range c.Definition(off) {
-			uri := d.uri
-			if l.Path != "" {
-				uri = pathURI(l.Path)
-			}
-			out = append(out, object{"uri": uri, "range": l.Range})
-		}
-		return out
+		return s.locations(d, c.Definition(off))
+	case "textDocument/references":
+		return s.locations(d, c.References(off))
 	}
 	return nil
+}
+
+func (s *Server) locations(d *document, list []features.Location) []object {
+	uris := map[string]string{"": d.uri}
+	for _, open := range s.docs {
+		uris[open.path] = open.uri
+	}
+	out := []object{}
+	for _, l := range list {
+		uri, ok := uris[l.Path]
+		if !ok {
+			uri = pathURI(l.Path)
+		}
+		out = append(out, object{"uri": uri, "range": l.Range})
+	}
+	return out
 }
 
 const templatesTTL = 5 * time.Second
@@ -407,7 +447,19 @@ func (s *Server) context(d *document) *features.Context {
 	if s.opts.Dialect == chezmoi.Chezmoi && time.Since(d.templatesAt) > templatesTTL {
 		d.templates, d.templatesAt = chezmoi.Templates(d.env.Root.Dir), time.Now()
 	}
-	return &features.Context{Doc: d.doc, Dialect: s.opts.Dialect, File: d.file, Path: d.path, Env: d.env, Templates: d.templates}
+	c := &features.Context{Doc: d.doc, Dialect: s.opts.Dialect, File: d.file, Path: d.path, Env: d.env, Templates: d.templates}
+	if root := d.env.Root.Dir; root != "" && s.opts.Dialect == chezmoi.Chezmoi {
+		c.Uses = func() []features.Use {
+			open := map[string]*tmpl.Doc{}
+			for _, o := range s.docs {
+				if o == d || chezmoi.Within(root, o.path) {
+					open[o.path] = o.doc
+				}
+			}
+			return s.index.Uses(root, open)
+		}
+	}
+	return c
 }
 
 func (s *Server) clientNotification(m *jsonrpc.Message, post func(func())) {
@@ -496,6 +548,7 @@ func (s *Server) syncDocument(m *jsonrpc.Message, post func(func())) bool {
 			"contentChanges": []object{{"text": d.view.Text}},
 		})
 		s.check(d)
+		s.checkZsh(d)
 		s.publish(d)
 	case "textDocument/didSave":
 		save := object{"textDocument": object{"uri": d.childURI}}
@@ -510,6 +563,9 @@ func (s *Server) syncDocument(m *jsonrpc.Message, post func(func())) bool {
 		s.sendChild(m.Method, object{"textDocument": object{"uri": d.childURI}})
 		delete(s.docs, key)
 		delete(s.byChild, uriKey(d.childURI))
+		if d.cancelZsh != nil {
+			d.cancelZsh()
+		}
 		if s.checker != nil {
 			s.checker.cancel(d.uri)
 			if !s.anyBranching() {
@@ -541,6 +597,7 @@ func (s *Server) open(key, uri, path, languageID string, version int, text strin
 	s.openChild(d)
 	s.loadEnv(d, false, post)
 	s.check(d)
+	s.checkZsh(d)
 	s.publish(d)
 }
 
@@ -713,39 +770,8 @@ func (s *Server) publish(d *document) {
 	} else {
 		all = append(all, d.filterDiagnostics(d.childDiagnostics)...)
 	}
+	all = append(all, d.zshDiagnostics...)
 	s.client.Send(jsonrpc.Notification("textDocument/publishDiagnostics", object{
 		"uri": d.uri, "version": d.version, "diagnostics": all,
 	}))
-}
-
-// ---- Preview ----
-
-func (s *Server) preview(id json.RawMessage, args []any, post func(func())) {
-	var d *document
-	if len(args) > 0 {
-		d = s.docs[uriKey(asString(args[0]))]
-	}
-	if d == nil {
-		s.fail(id, jsonrpc.RequestFailed, "not an open template")
-		return
-	}
-	if s.opts.Chezmoi == "" {
-		s.fail(id, jsonrpc.RequestFailed, "the preview needs the chezmoi command")
-		return
-	}
-	ctx, cancel := context.WithCancel(context.Background())
-	s.previews[string(id)] = cancel
-	env, config, text := d.env, d.file.Config, d.doc.Text
-	go func() {
-		out, err := s.cli.Preview(ctx, env, config, text)
-		cancel()
-		post(func() {
-			delete(s.previews, string(id))
-			if err != nil {
-				s.fail(id, jsonrpc.RequestFailed, err.Error())
-				return
-			}
-			s.respond(id, object{"text": out})
-		})
-	}()
 }

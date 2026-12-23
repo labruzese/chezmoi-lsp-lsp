@@ -3,6 +3,8 @@ package chezmoi
 import (
 	"os"
 	"path/filepath"
+	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -64,5 +66,59 @@ func TestFunctions(t *testing.T) {
 	}
 	if Functions(GoTmpl)["include"] != nil {
 		t.Error("include is not a Go builtin")
+	}
+}
+
+func TestFindKey(t *testing.T) {
+	tests := []struct {
+		ext, text, path string
+		line            int
+	}{
+		{".toml", "[data]\nmachine = \"x\"\n", "data.machine", 1},
+		{".toml", "a = 1\n# data.machine = 2\ndata.machine = 1\n", "data.machine", 2},
+		{".toml", "[data]\nx = \"\"\"\nmachine = 1\n\"\"\"\n\"machine\" = 2", "data.machine", 4},
+		{".toml", "[data]\n[data.git] # x\nname = 1\n[other]\nname = 2", "data.git.name", 2},
+		{".toml", "[data]\n[data.git]\nname = 1", "data.git", 1},
+		{".toml", "[data]\ngit = { name = 1 }", "data.git.name", 1},
+		{".toml", "[edit]\nmachine = 1\n[[data]]\nmachine = 1", "data.machine", -1},
+		{".yaml", "edit:\n  machine: x\ndata:\n  # c\n  machine: y\n", "data.machine", 4},
+		{".yaml", "data:\n    git:\n        user: x\n    user: y\n", "data.user", 3},
+		{".yaml", "data:\n  text: |\n    machine: no\n\n  \"machine\": y\n", "data.machine", 4},
+		{".yaml", "machine: x\n", "data.machine", -1},
+		{".json", "{\n \"edit\": {\"machine\": [1, {}]},\n \"data\": {\n  \"a\": 1,\n  \"machine\": \"x\"\n }\n}", "data.machine", 4},
+		{".json", "{\n // comment\n \"data\": {\"machine\": 1}}", "data.machine", -1},
+		{".ini", "machine=1", "machine", -1},
+	}
+	for _, tt := range tests {
+		line, ok := findKey(tt.ext, tt.text, strings.Split(tt.path, "."))
+		if !ok {
+			line = -1
+		}
+		if line != tt.line {
+			t.Errorf("%s %q %s: got %d, want %d", tt.ext, tt.text, tt.path, line, tt.line)
+		}
+	}
+
+	dir := t.TempDir()
+	write := func(name, text string) string {
+		path := filepath.Join(dir, name)
+		os.MkdirAll(filepath.Dir(path), 0o755)
+		os.WriteFile(path, []byte(text), 0o644)
+		return path
+	}
+	config := write("config/chezmoi.toml", "[data]\nmachine = 1")
+	a := write("src/.chezmoidata.yaml", "machine: 1")
+	b := write("src/.chezmoidata/x/y.json", "{\n\"machine\": 1}")
+	env := Env{Root: Root{Dir: filepath.Join(dir, "src")}, Data: map[string]any{"chezmoi": map[string]any{"configFile": config}}}
+	if got, want := FindKey(env, []string{"machine"}), []Place{{config, 1}, {a, 0}, {b, 1}}; !reflect.DeepEqual(got, want) {
+		t.Errorf("got %v", got)
+	}
+}
+
+func TestNest(t *testing.T) {
+	got := Nest(map[string]any{"a": "1", "g.x": "2", "g.y.z": "3"})
+	want := map[string]any{"a": "1", "g": map[string]any{"x": "2", "y": map[string]any{"z": "3"}}}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("got %v", got)
 	}
 }

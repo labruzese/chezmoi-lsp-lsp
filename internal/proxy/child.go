@@ -81,14 +81,14 @@ func (s *Server) finishInitialize(result object) {
 	}
 	extend("completionProvider", "triggerCharacters", ".", "$", `"`)
 	extend("signatureHelpProvider", "triggerCharacters", " ", "(")
-	for _, name := range []string{"hoverProvider", "definitionProvider"} {
+	for _, name := range []string{"hoverProvider", "definitionProvider", "referencesProvider"} {
 		if caps[name] == nil || caps[name] == false {
 			caps[name] = true
 		}
 	}
-	if s.opts.Chezmoi != "" {
+	if own := s.commands(); len(own) > 0 {
 		commands := clone(asObject(caps["executeCommandProvider"]))
-		commands["commands"] = append(append([]any{}, asList(commands["commands"])...), PreviewCommand)
+		commands["commands"] = append(append([]any{}, asList(commands["commands"])...), own...)
 		caps["executeCommandProvider"] = commands
 	}
 	if tokens := asObject(caps["semanticTokensProvider"]); tokens != nil {
@@ -103,7 +103,7 @@ func (s *Server) finishInitialize(result object) {
 	out["capabilities"] = caps
 	out["serverInfo"] = object{"name": name, "version": s.opts.Version}
 	s.respond(id, out)
-	if s.child == nil {
+	if s.child == nil && len(s.opts.Command) > 0 {
 		s.showMessage(1, "cannot run "+s.opts.Command[0]+"; only template features are available")
 	}
 }

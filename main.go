@@ -37,8 +37,10 @@ func main() {
 	maxVariants := flags.Int("max-variants", 4, "check at most `n` combinations of branches")
 	logFile := flags.String("log-file", "", "write the log to `file` instead of standard error")
 	showVersion := flags.Bool("version", false, "print the version and exit")
+	zsh := flags.String("zsh", "zsh", "zsh `binary` used to check the syntax of zsh templates")
+	noZsh := flags.Bool("no-zsh", false, "never run zsh")
 	flags.Usage = func() {
-		fmt.Fprintf(flags.Output(), "Usage: chezmoi-lsp-lsp [flags] -- server [args]\n\nWraps the stdio language server given by its command line.\n\nFlags:\n")
+		fmt.Fprintf(flags.Output(), "Usage: chezmoi-lsp-lsp [flags] [-- server [args]]\n\nWraps the stdio language server given by its command line. Without one there\nare only the template features.\n\nFlags:\n")
 		flags.PrintDefaults()
 	}
 	flags.Parse(os.Args[1:])
@@ -51,9 +53,6 @@ func main() {
 		fmt.Fprintln(os.Stderr, "chezmoi-lsp-lsp:", message)
 		flags.Usage()
 		os.Exit(2)
-	}
-	if flags.NArg() == 0 {
-		usage("no language server given")
 	}
 	d := chezmoi.Dialect(*dialect)
 	if d != chezmoi.Chezmoi && d != chezmoi.GoTmpl {
@@ -80,6 +79,10 @@ func main() {
 			logger.Printf("running without chezmoi: %v", err)
 		}
 	}
+	zshPath := ""
+	if !*noZsh {
+		zshPath, _ = exec.LookPath(*zsh)
+	}
 	if *noVariants {
 		*maxVariants = 1
 	}
@@ -88,6 +91,7 @@ func main() {
 		Dialect:     d,
 		MaxVariants: *maxVariants,
 		Chezmoi:     path,
+		Zsh:         zshPath,
 		Logf:        logger.Printf,
 		Stderr:      logWriter,
 		Version:     buildVersion(),

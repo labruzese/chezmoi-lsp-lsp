@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"os/exec"
+	"path/filepath"
 	"strings"
 	"sync"
 	"time"
@@ -114,13 +115,23 @@ func (c *CLI) Env(path string, fresh bool) Env {
 
 // Preview renders text with "chezmoi execute-template". This runs whatever
 // the template asks for, including password managers and commands.
-func (c *CLI) Preview(ctx context.Context, env Env, config bool, text string) (string, error) {
+//
+// overrides maps keys, joined with dots, to values that replace those of this
+// machine.
+func (c *CLI) Preview(ctx context.Context, env Env, config bool, overrides map[string]any, text string) (string, error) {
 	if c.Path == "" {
 		return "", errors.New("chezmoi is not available")
 	}
 	ctx, cancel := context.WithTimeout(ctx, previewTimeout)
 	defer cancel()
 	var args []string
+	if len(overrides) > 0 {
+		data, err := json.Marshal(Nest(overrides))
+		if err != nil {
+			return "", err
+		}
+		args = append(args, "--override-data="+string(data))
+	}
 	if env.Root.Special && env.Root.Source != "" {
 		args = append(args, "--source", env.Root.Source)
 	}
@@ -139,4 +150,48 @@ func (c *CLI) Preview(ctx context.Context, env Env, config bool, text string) (s
 		return "", err
 	}
 	return out, nil
+}
+
+// Nest turns keys joined with dots into nested maps.
+func Nest(flat map[string]any) map[string]any {
+	out := map[string]any{}
+	for key, value := range flat {
+		m := out
+		parts := strings.Split(key, ".")
+		for _, part := range parts[:len(parts)-1] {
+			next, ok := m[part].(map[string]any)
+			if !ok {
+				next = map[string]any{}
+				m[part] = next
+			}
+			m = next
+		}
+		m[parts[len(parts)-1]] = value
+	}
+	return out
+}
+
+// Target returns the path of the file that chezmoi writes for a source file.
+func (c *CLI) Target(ctx context.Context, env Env, path string) (string, error) {
+	if c.Path == "" {
+		return "", errors.New("chezmoi is not available")
+	}
+	rel, err := filepath.Rel(env.Root.Dir, path)
+	if env.Root.Dir == "" || err != nil || strings.HasPrefix(rel, ".") {
+		return "", errors.New("chezmoi does not deploy this file")
+	}
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	var args []string
+	if env.Root.Special && env.Root.Source != "" {
+		args = append(args, "--source", env.Root.Source)
+	}
+	out, stderr, err := c.run(ctx, "", append(args, "target-path", path)...)
+	if err != nil {
+		if msg := strings.TrimSpace(stderr); msg != "" {
+			return "", errors.New(msg)
+		}
+		return "", err
+	}
+	return strings.TrimSpace(out), nil
 }

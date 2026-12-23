@@ -139,6 +139,10 @@ func (e *editor) open(uri, language, text string) {
 	e.notify("textDocument/didOpen", object{"textDocument": object{"uri": uri, "languageId": language, "version": 1, "text": text}})
 }
 
+func (e *editor) change(uri string, version int, text string) {
+	e.notify("textDocument/didChange", object{"textDocument": object{"uri": uri, "version": version}, "contentChanges": []object{{"text": text}}})
+}
+
 func (e *editor) at(uri string, line, char int) object {
 	return object{"textDocument": object{"uri": uri}, "position": object{"line": line, "character": char}}
 }
@@ -513,6 +517,7 @@ case "$*" in
 *source-path*) echo `+src+` ;;
 *data*) echo '{"name": "me", "chezmoi": {"os": "linux"}}' ;;
 *execute-template*) printf 'rendered:'; cat ;;
+*target-path*) echo /home/me/.a.sh ;;
 esac
 `), 0o755)
 	e := startEditor(t, "plain", Options{Chezmoi: script})
@@ -530,7 +535,89 @@ esac
 	if m := e.call("workspace/executeCommand", object{"command": PreviewCommand, "arguments": []any{"file:///x"}}); m.Error == nil {
 		t.Error("preview of an unknown file")
 	}
+	run := func(args ...any) *jsonrpc.Message {
+		return e.call("workspace/executeCommand", object{"command": args[0], "arguments": args[1:]})
+	}
+	if m := run(PreviewCommand, uri, object{"machine": "laptop", "git.name": "x"}); m.Error != nil {
+		t.Error(m.Error)
+	}
+	calls, _ = os.ReadFile(log)
+	if want := `--override-data={"git":{"name":"x"},"machine":"laptop"} execute-template`; !strings.Contains(string(calls), want) {
+		t.Errorf("no %s in %s", want, calls)
+	}
+	if m := run(PreviewCommand, uri, object{"chezmoi.os": "x"}); m.Error == nil {
+		t.Error("chezmoi's data was overridden")
+	}
+	if m := run(TargetCommand, uri); !strings.Contains(string(m.Result), "/home/me/.a.sh") {
+		t.Errorf("target: %s, %v", m.Result, m.Error)
+	}
 	e.quit()
+}
+
+// TestTemplateOnly runs without a wrapped server.
+func TestTemplateOnly(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	os.WriteFile(filepath.Join(dir, ".chezmoiignore"), []byte(`{{ if eq .machine "laptop" }}{{ end }}`), 0o644)
+	e := startEditor(t, "", Options{Command: []string{}})
+	defer e.quit()
+	uri, other := pathURI(filepath.Join(dir, "foot.ini.tmpl")), pathURI(filepath.Join(dir, "b.css.tmpl"))
+	e.open(uri, "dosini", "a={{ if eq .machine \"lap\" }}1{{ else }}2{{ end }}\n{{ nope }}")
+	e.diagnostics(uri, "1:3 unknown function nope")
+	e.open(other, "css", `{{ if eq .machine "desktop" }}{{ end }}`)
+
+	labels := func(at object) (out []string) {
+		for _, i := range asList(asObject(e.request("textDocument/completion", at))["items"]) {
+			out = append(out, asString(asObject(i)["label"]))
+		}
+		return out
+	}
+	if got := fmt.Sprint(labels(e.at(uri, 0, 21))); got != "[desktop laptop]" {
+		t.Errorf("completion: %s", got)
+	}
+	if r := e.request("textDocument/hover", e.at(uri, 0, 0)); r != nil {
+		t.Errorf("hover outside of an action: %v", r)
+	}
+	if r := asList(e.request("textDocument/references", e.at(uri, 0, 12))); len(r) != 3 || asObject(r[1])["uri"] != other {
+		t.Errorf("references: %v", r)
+	}
+	r := asObject(e.request("workspace/executeCommand", object{"command": InactiveCommand, "arguments": []any{uri, object{"machine": "x"}}}))
+	if len(asList(r["ranges"])) != 1 {
+		t.Errorf("inactive: %v", r)
+	}
+	if r := e.request("workspace/executeCommand", object{"command": ChoicesCommand, "arguments": []any{uri}}); !strings.Contains(fmt.Sprint(r), "[desktop lap laptop]") {
+		t.Errorf("choices: %v", r)
+	}
+	if m := e.call("textDocument/formatting", object{"textDocument": object{"uri": uri}}); m.Error != nil {
+		t.Error(m.Error)
+	}
+}
+
+// TestZsh uses a script in place of zsh that fails for texts with "bad" and
+// proves how it is called.
+func TestZsh(t *testing.T) {
+	t.Parallel()
+	script := filepath.Join(t.TempDir(), "zsh")
+	os.WriteFile(script, []byte(`#!/bin/sh
+[ "$*" = "-f -n /dev/stdin" ] || { echo "/dev/stdin:1: called with $*" >&2; exit 1; }
+n=$(grep -n -m1 -e bad -e open)
+case "$n" in
+*bad*) echo "/dev/stdin:${n%%:*}: parse error near bad" >&2; exit 1 ;;
+*open*) printf "%s\n" "/dev/stdin:5: parse error near ` + "\\`\\\\n'" + `" >&2; exit 1 ;;
+esac
+`), 0o755)
+	e := startEditor(t, "", Options{Command: []string{}, Zsh: script})
+	defer e.quit()
+	const uri = "file:///p/dot_zshrc.tmpl"
+	text := "a\n{{ if .x }}\n  bad 1\n{{ else }}\nbad 2 {{ .y }}\n{{ end }}\nbad 3\n"
+	e.open(uri, "zsh", text)
+	e.diagnostics(uri, "2:2 parse error near bad", "4:0 parse error near bad")
+	e.change(uri, 2, "open\n{{ .y }}\n\n")
+	e.diagnostics(uri, "0:0 parse error: unexpected end of file")
+	e.change(uri, 3, "fine {{ .bad }}\n")
+	e.diagnostics(uri)
+	e.open("file:///p/a.sh.tmpl", "sh", "bad")
+	e.diagnostics("file:///p/a.sh.tmpl")
 }
 
 func FuzzFilterEdits(f *testing.F) {
