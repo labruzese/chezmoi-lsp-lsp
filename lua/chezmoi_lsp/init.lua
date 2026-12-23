@@ -265,7 +265,7 @@ local function find_binary()
   local name = 'chezmoi-lsp-lsp'
   local candidates = {
     name,
-    vim.fs.joinpath(vim.fs.dirname(debug.getinfo(1, 'S').source:sub(2)), '../../bin', name),
+    vim.fn.fnamemodify(debug.getinfo(1, 'S').source:sub(2), ':p:h:h:h') .. '/bin/' .. name,
   }
   if vim.env.GOBIN then
     table.insert(candidates, vim.fs.joinpath(vim.env.GOBIN, name))
