@@ -1,0 +1,3557 @@
+{
+ "chezmoiVersion": "v2.75.0",
+ "sprigVersion": "v3.3.0",
+ "functions": [
+  {
+   "name": "abbrev",
+   "signature": "abbrev int string → string",
+   "params": [
+    "int",
+    "string"
+   ],
+   "doc": "Truncate a string with ellipses (`...`)\n\nParameters:\n\n- max length\n- the string\n\n```\nabbrev 5 \"hello world\"\n```\n\nThe above returns `he...`, since it counts the width of the ellipses against the\nmaximum length.",
+   "url": "https://masterminds.github.io/sprig/strings.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "abbrevboth",
+   "signature": "abbrevboth int int string → string",
+   "params": [
+    "int",
+    "int",
+    "string"
+   ],
+   "doc": "Abbreviate both sides:\n\n```\nabbrevboth 5 10 \"1234 5678 9123\"\n```\n\nthe above produces `...5678...`\n\nIt takes:\n\n- left offset\n- max length\n- the string",
+   "url": "https://masterminds.github.io/sprig/strings.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "abortEmpty",
+   "signature": "abortEmpty",
+   "doc": "`abortEmpty` causes template execution to immediately stop and return the empty\nstring. If `abortEmpty` is called in a sub-template executed by\n`includeTemplate` then all template execution stops and returns the empty\nstring, not just the sub-template.\n\n**Example**\n\n```\n{{ abortEmpty }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/functions/abortEmpty/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "add",
+   "signature": "add any... → int64",
+   "params": [
+    "any..."
+   ],
+   "doc": "Sum numbers with `add`. Accepts two or more inputs.\n\n```\nadd 1 2 3\n```",
+   "url": "https://masterminds.github.io/sprig/math.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "add1",
+   "signature": "add1 any → int64",
+   "params": [
+    "any"
+   ],
+   "doc": "To increment by 1, use `add1`",
+   "url": "https://masterminds.github.io/sprig/math.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "add1f",
+   "signature": "add1f any → float64",
+   "params": [
+    "any"
+   ],
+   "doc": "To increment by 1, use `add1f`",
+   "url": "https://masterminds.github.io/sprig/mathf.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "addValueAtPathJsonc",
+   "signature": "addValueAtPathJsonc path value jsonc",
+   "params": [
+    "path",
+    "value",
+    "jsonc"
+   ],
+   "doc": "`addValueAtPathJsonc` adds *value* at *path* to *jsonc* and returns the new\nJSONC value. The `add` operation is defined in RFC 6902.",
+   "url": "https://www.chezmoi.io/reference/templates/jsonc-functions/addValueAtPathJsonc/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "addf",
+   "signature": "addf any... → float64",
+   "params": [
+    "any..."
+   ],
+   "doc": "Sum numbers with `addf`\n\nThis will return `5.5`:\n\n```\naddf 1.5 2 2\n```",
+   "url": "https://masterminds.github.io/sprig/mathf.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "adler32sum",
+   "signature": "adler32sum string → string",
+   "params": [
+    "string"
+   ],
+   "doc": "The `adler32sum` function receives a string, and computes its Adler-32 checksum.\n\n```\nadler32sum \"Hello world!\"\n```",
+   "url": "https://masterminds.github.io/sprig/crypto.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "ago",
+   "signature": "ago any → string",
+   "params": [
+    "any"
+   ],
+   "doc": "The `ago` function returns duration from time.Now in seconds resolution.\n\n```\nago .CreatedAt\"\n```\n\nreturns in `time.Duration` String() format\n\n```\n2h34m7s\n```",
+   "url": "https://masterminds.github.io/sprig/date.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "all",
+   "signature": "all any... → bool",
+   "params": [
+    "any..."
+   ],
+   "doc": "The `all` function takes a list of values and returns true if all values are non-empty.\n\n```\nall 0 1 2\n```\n\nThe above returns `false`.\n\nThis function is useful for evaluating multiple conditions of variables or values:\n\n```\nall (eq .Request.TLS.Version 0x0304) (.Request.ProtoAtLeast 2 0) (eq .Request.Method \"POST\")\n```\n\nThe above will check http.Request is POST with tls 1.3 and http/2.",
+   "url": "https://masterminds.github.io/sprig/defaults.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "any",
+   "signature": "any any... → bool",
+   "params": [
+    "any..."
+   ],
+   "doc": "The `any` function takes a list of values and returns true if any value is non-empty.\n\n```\nany 0 1 2\n```\n\nThe above returns `true`.\n\nThis function is useful for evaluating multiple conditions of variables or values:\n\n```\nany (eq .Request.Method \"GET\") (eq .Request.Method \"POST\") (eq .Request.Method \"OPTIONS\")\n```\n\nThe above will check http.Request method is one of GET/POST/OPTIONS.",
+   "url": "https://masterminds.github.io/sprig/defaults.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "append",
+   "signature": "append any any → []any",
+   "params": [
+    "any",
+    "any"
+   ],
+   "doc": "Append a new item to an existing list, creating a new list.\n\n```\n$new = append $myList 6\n```\n\nThe above would set `$new` to `[1 2 3 4 5 6]`. `$myList` would remain unaltered.\n\n`append` panics if there is a problem while `mustAppend` returns an error to the\ntemplate engine if there is a problem.",
+   "url": "https://masterminds.github.io/sprig/lists.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "atoi",
+   "signature": "atoi string → int",
+   "params": [
+    "string"
+   ],
+   "origin": "sprig"
+  },
+  {
+   "name": "awsSecretsManager",
+   "signature": "awsSecretsManager arn",
+   "params": [
+    "arn"
+   ],
+   "doc": "`awsSecretsManager` returns structured data retrieved from AWS Secrets\nManager. *arn* specifies the `SecretId` passed to\n`GetSecretValue`. This can either be the full ARN or the simpler\nname if applicable.",
+   "url": "https://www.chezmoi.io/reference/templates/aws-secrets-manager-functions/awsSecretsManager/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "awsSecretsManagerRaw",
+   "signature": "awsSecretsManagerRaw arn",
+   "params": [
+    "arn"
+   ],
+   "doc": "`awsSecretsManager` returns the raw string value retrieved from AWS Secrets\nManager. *arn* specifies the `SecretId` passed to\n`GetSecretValue`. This can either be the full ARN or the simpler\nname if applicable.",
+   "url": "https://www.chezmoi.io/reference/templates/aws-secrets-manager-functions/awsSecretsManagerRaw/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "azureKeyVault",
+   "signature": "azureKeyVault secret name [vault-name]",
+   "params": [
+    "secret name",
+    "[vault-name]"
+   ],
+   "doc": "`azureKeyVault` returns a secret value retrieved from an Azure Key\nVault.\n\nThe mandatory `secret name` argument specifies the *name of the secret* to\nretrieve.\n\nThe optional `vault name` argument specifies the *name of the vault*, if not set,\nthe default vault name will be used.\n\n**Warning**\n\nThe current implementation will always return the latest version of the secret.\nRetrieving a specific version of a secret is not supported.",
+   "url": "https://www.chezmoi.io/reference/templates/azure-key-vault-functions/azureKeyVault/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "b32dec",
+   "signature": "b32dec string → string",
+   "params": [
+    "string"
+   ],
+   "origin": "sprig"
+  },
+  {
+   "name": "b32enc",
+   "signature": "b32enc string → string",
+   "params": [
+    "string"
+   ],
+   "origin": "sprig"
+  },
+  {
+   "name": "b64dec",
+   "signature": "b64dec string → string",
+   "params": [
+    "string"
+   ],
+   "origin": "sprig"
+  },
+  {
+   "name": "b64enc",
+   "signature": "b64enc string → string",
+   "params": [
+    "string"
+   ],
+   "origin": "sprig"
+  },
+  {
+   "name": "base",
+   "signature": "base string → string",
+   "params": [
+    "string"
+   ],
+   "doc": "Return the last element of a path.\n\n```\nbase \"foo/bar/baz\"\n```\n\nThe above prints \"baz\".",
+   "url": "https://masterminds.github.io/sprig/paths.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "bcrypt",
+   "signature": "bcrypt string → string",
+   "params": [
+    "string"
+   ],
+   "doc": "The `bcrypt` function receives a string, and generates its `bcrypt` hash.\n\n```\nbcrypt \"myPassword\"\n```",
+   "url": "https://masterminds.github.io/sprig/crypto.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "biggest",
+   "signature": "biggest any any... → int64",
+   "params": [
+    "any",
+    "any..."
+   ],
+   "origin": "sprig"
+  },
+  {
+   "name": "bitwarden",
+   "signature": "bitwarden [arg...]",
+   "params": [
+    "[arg...]"
+   ],
+   "doc": "`bitwarden` returns structured data retrieved from Bitwarden using\nthe Bitwarden CLI (`bw`). *arg*s are passed to `bw get` unchanged and the\noutput from `bw get` is parsed as JSON.\n\nThe output from `bw get` is cached so calling `bitwarden` multiple times with\nthe same arguments will only invoke `bw` once.\n\n**Example**\n\n```\nusername = {{ (bitwarden \"item\" \"$ITEMID\").login.username }}\npassword = {{ (bitwarden \"item\" \"$ITEMID\").login.password }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/bitwarden-functions/bitwarden/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "bitwardenAttachment",
+   "signature": "bitwardenAttachment filename itemid",
+   "params": [
+    "filename",
+    "itemid"
+   ],
+   "doc": "`bitwardenAttachment` returns a document from Bitwarden using the\nBitwarden CLI (`bw`). *filename* and *itemid* are passed to `bw get\nattachment $FILENAME --itemid $ITEMID` and the output is returned.\n\nThe output from `bw` is cached so calling `bitwardenAttachment` multiple times\nwith the same *filename* and *itemid* will only invoke `bw` once.\n\n**Example**\n\n```\n{{- bitwardenAttachment \"$FILENAME\" \"$ITEMID\" -}}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/bitwarden-functions/bitwardenAttachment/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "bitwardenAttachmentByRef",
+   "signature": "bitwardenAttachmentByRef filename args",
+   "params": [
+    "filename",
+    "args"
+   ],
+   "doc": "`bitwardenAttachmentByRef` returns a document from Bitwarden using\nthe Bitwarden CLI (`bw`). This method requires two calls to `bw` to\ncomplete:\n\n1. First, *args* are passed to `bw get` in order to retrieve the item's\n   *itemid*.\n2. Then, *filename* and *itemid* are passed to `bw get attachment $FILENAME\n   --itemid $ITEMID` and the output from `bw` is returned.\n\nThe output from `bw` is cached so calling `bitwardenAttachmentByRef` multiple\ntimes with the same *filename* and *itemid* will only invoke `bw` once.\n\n**Example**\n\n```\n{{- bitwardenAttachmentByRef \"$FILENAME\" \"$ARGS\" -}}\n```\n\n**Example**\n\n```\n{{- bitwardenAttachmentByRef \"id_rsa\" \"item\" \"example.com\" -}}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/bitwarden-functions/bitwardenAttachmentByRef/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "bitwardenFields",
+   "signature": "bitwardenFields [arg...]",
+   "params": [
+    "[arg...]"
+   ],
+   "doc": "`bitwardenFields` returns structured data retrieved from Bitwarden\nusing the Bitwarden CLI (`bw`). *arg*s are passed to `bw get` unchanged,\nthe output from `bw get` is parsed as JSON, and the elements of `fields` are\nreturned as a dict indexed by each field's `name`.\n\nThe output from `bw get` is cached so calling `bitwardenFields` multiple times\nwith the same arguments will only invoke `bw get` once.\n\n**Example**\n\n```\n{{ (bitwardenFields \"item\" \"$ITEMID\").token.value }}\n```\n\n**Example**\n\nGiven the output from `bw get`:\n\n```json\n{\n    \"object\": \"item\",\n    \"id\": \"bf22e4b4-ae4a-4d1c-8c98-ac620004b628\",\n    \"organizationId\": null,\n    \"folderId\": null,\n    \"type\": 1,\n    \"name\": \"example.com\",\n    \"notes\": null,\n    \"favorite\": false,\n    \"fields\": [\n        {\n            \"name\": \"hidden\",\n            \"value\": \"hidden-value\",\n            \"type\": 1\n        },\n        {\n            \"name\": \"token\",\n            \"value\": \"token-value\",\n            \"type\": 0\n        }\n    ],\n    \"login\": {\n        \"username\": \"username-value\",\n        \"password\": \"password-value\",\n        \"totp\": null,\n        \"passwordRevisionDate\": null\n    },\n    \"collectionIds\": [],\n    \"revisionDate\": \"2020-10-28T00:21:02.690Z\"\n}\n```\n\nthe return value if `bitwardenFields` will be the map:\n\n```json\n{\n    \"hidden\": {\n        \"name\": \"hidden\",\n        \"type\": 1,\n        \"value\": \"hidden-value\"\n    },\n    \"token\": {\n        \"name\": \"token\",\n        \"type\": 0,\n        \"value\": \"token-value\"\n    }\n}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/bitwarden-functions/bitwardenFields/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "bitwardenSecrets",
+   "signature": "bitwardenSecrets secret-id [access-token]",
+   "params": [
+    "secret-id",
+    "[access-token]"
+   ],
+   "doc": "`bitwardenSecrets` returns structured data from Bitwarden using the\nBitwarden Secrets CLI (`bws`). *secret-id* is passed to `bws secret\nget` and the output from `bws secret get` is parsed as JSON and returned.\n\nIf the additional *access-token* argument is given, it is passed to `bws secret\nget` with the `--access-token` flag.\n\nThe output from `bws secret get` is cached so calling `bitwardenSecrets`\nmultiple times with the same *secret-id* and *access-token* will only invoke\n`bws secret get` once.\n\n**Example**\n\n```\n{{ (bitwardenSecrets \"be8e0ad8-d545-4017-a55a-b02f014d4158\").value }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/bitwarden-functions/bitwardenSecrets/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "buildCustomCert",
+   "signature": "buildCustomCert string string → sprig.certificate",
+   "params": [
+    "string",
+    "string"
+   ],
+   "doc": "The `buildCustomCert` function allows customizing the certificate.\n\nIt takes the following string parameters:\n\n- A base64 encoded PEM format certificate\n- A base64 encoded PEM format private key\n\nIt returns a certificate object with the following attributes:\n\n- `Cert`: A PEM-encoded certificate\n- `Key`: A PEM-encoded private key\n\nExample:\n\n```\n$ca := buildCustomCert \"base64-encoded-ca-crt\" \"base64-encoded-ca-key\"\n```\n\nNote that the returned object can be passed to the `genSignedCert` function\nto sign a certificate using this CA.",
+   "url": "https://masterminds.github.io/sprig/crypto.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "camelcase",
+   "signature": "camelcase string → string",
+   "params": [
+    "string"
+   ],
+   "doc": "Convert string from snake_case to CamelCase\n\n```\ncamelcase \"http_server\"\n```\n\nThis above will produce `HttpServer`.",
+   "url": "https://masterminds.github.io/sprig/strings.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "cat",
+   "signature": "cat any... → string",
+   "params": [
+    "any..."
+   ],
+   "doc": "The `cat` function concatenates multiple strings together into one, separating\nthem with spaces:\n\n```\ncat \"hello\" \"beautiful\" \"world\"\n```\n\nThe above produces `hello beautiful world`",
+   "url": "https://masterminds.github.io/sprig/strings.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "ceil",
+   "signature": "ceil any → float64",
+   "params": [
+    "any"
+   ],
+   "doc": "Returns the greatest float value greater than or equal to input value\n\n`ceil 123.001` will return `124.0`",
+   "url": "https://masterminds.github.io/sprig/math.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "chunk",
+   "signature": "chunk int any → [][]any",
+   "params": [
+    "int",
+    "any"
+   ],
+   "doc": "To split a list into chunks of given size, use `chunk size list`. This is useful for pagination.\n\n```\nchunk 3 (list 1 2 3 4 5 6 7 8)\n```\n\nThis produces list of lists `[ [ 1 2 3 ] [ 4 5 6 ] [ 7 8 ] ]`.",
+   "url": "https://masterminds.github.io/sprig/lists.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "clean",
+   "signature": "clean string → string",
+   "params": [
+    "string"
+   ],
+   "doc": "Clean up a path.\n\n```\nclean \"foo/bar/../baz\"\n```\n\nThe above resolves the `..` and returns `foo/baz`.",
+   "url": "https://masterminds.github.io/sprig/paths.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "coalesce",
+   "signature": "coalesce any... → any",
+   "params": [
+    "any..."
+   ],
+   "doc": "The `coalesce` function takes a list of values and returns the first non-empty\none.\n\n```\ncoalesce 0 1 2\n```\n\nThe above returns `1`.\n\nThis function is useful for scanning through multiple variables or values:\n\n```\ncoalesce .name .parent.name \"Matt\"\n```\n\nThe above will first check to see if `.name` is empty. If it is not, it will return\nthat value. If it _is_ empty, `coalesce` will evaluate `.parent.name` for emptiness.\nFinally, if both `.name` and `.parent.name` are empty, it will return `Matt`.",
+   "url": "https://masterminds.github.io/sprig/defaults.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "comment",
+   "signature": "comment prefix text",
+   "params": [
+    "prefix",
+    "text"
+   ],
+   "doc": "`comment` returns *text* with each line prefixed with *prefix*.\n\n`comment` is typically used to comment out blocks of multi-line text\nunconditionally. In contrast, the [`ensureLinePrefix` template\nfunction](ensureLinePrefix.md) can be used to only comment out lines that are\nnot already comments.\n\n**Example**\n\n```\n{{ \"Line 1\\nLine 2\\n\" | comment \"# \" }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/functions/comment/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "compact",
+   "signature": "compact any → []any",
+   "params": [
+    "any"
+   ],
+   "doc": "Accepts a list and removes entries with empty values.\n\n```\n$list := list 1 \"a\" \"foo\" \"\"\n$copy := compact $list\n```\n\n`compact` will return a new list with the empty (i.e., \"\") item removed.\n\n`compact` panics if there is a problem and `mustCompact` returns an error to the\ntemplate engine if there is a problem.",
+   "url": "https://masterminds.github.io/sprig/lists.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "completion",
+   "signature": "completion shell",
+   "params": [
+    "shell"
+   ],
+   "doc": "`completion` returns chezmoi's shell completion for *shell*. *shell* can be one\nof `bash`, `fish`, `powershell`, or `zsh`.\n\n**Example**\n\n```\n{{ completion \"zsh\" }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/functions/completion/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "concat",
+   "signature": "concat any... → any",
+   "params": [
+    "any..."
+   ],
+   "doc": "Concatenate arbitrary number of lists into one.\n\n```\nconcat $myList ( list 6 7 ) ( list 8 )\n```\n\nThe above would produce `[1 2 3 4 5 6 7 8]`. `$myList` would remain unaltered.",
+   "url": "https://masterminds.github.io/sprig/lists.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "contains",
+   "signature": "contains string string → bool",
+   "params": [
+    "string",
+    "string"
+   ],
+   "doc": "Test to see if one string is contained inside of another:\n\n```\ncontains \"cat\" \"catch\"\n```\n\nThe above returns `true` because `catch` contains `cat`.",
+   "url": "https://masterminds.github.io/sprig/strings.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "dashlaneNote",
+   "signature": "dashlaneNote filter",
+   "params": [
+    "filter"
+   ],
+   "doc": "`dashlaneNote` returns the content of a secure note from Dashlane\nusing the Dashlane CLI (`dcli`). *filter* is passed to `dcli note`, and\nthe output from `dcli note` is just read as a multi-line string.\n\nThe output from `dcli note` is cached so calling `dashlaneNote` multiple times\nwith the same *filter* will only invoke `dcli note` once.\n\n**Example**\n\n```\n{{ dashlaneNote \"filter\" }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/dashlane-functions/dashlaneNote/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "dashlanePassword",
+   "signature": "dashlanePassword filter",
+   "params": [
+    "filter"
+   ],
+   "doc": "`dashlanePassword` returns structured data from Dashlane using the\nDashlane CLI (`dcli`). *filter* is passed to `dcli password --output\njson`, and the output from `dcli password` is parsed as JSON.\n\nThe output from `dcli password` cached so calling `dashlanePassword` multiple\ntimes with the same *filter* will only invoke `dcli password` once.\n\n**Example**\n\n```\n{{ (index (dashlanePassword \"filter\") 0).password }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/dashlane-functions/dashlanePassword/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "date",
+   "signature": "date string any → string",
+   "params": [
+    "string",
+    "any"
+   ],
+   "doc": "The `date` function formats a date.\n\nFormat the date to YEAR-MONTH-DAY:\n\n```\nnow | date \"2006-01-02\"\n```\n\nDate formatting in Go is a [little bit different](https://pauladamsmith.com/blog/2011/05/go_time.html).\n\nIn short, take this as the base date:\n\n```\nMon Jan 2 15:04:05 MST 2006\n```\n\nWrite it in the format you want. Above, `2006-01-02` is the same date, but\nin the format we want.",
+   "url": "https://masterminds.github.io/sprig/date.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "dateInZone",
+   "signature": "dateInZone string any string → string",
+   "params": [
+    "string",
+    "any",
+    "string"
+   ],
+   "doc": "Same as `date`, but with a timezone.\n\n```\ndateInZone \"2006-01-02\" (now) \"UTC\"\n```",
+   "url": "https://masterminds.github.io/sprig/date.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "dateModify",
+   "signature": "dateModify string time.Time → time.Time",
+   "params": [
+    "string",
+    "time.Time"
+   ],
+   "doc": "The `dateModify` takes a modification and a date and returns the timestamp.\n\nSubtract an hour and thirty minutes from the current time:\n\n```\nnow | date_modify \"-1.5h\"\n```\n\nIf the modification format is wrong `dateModify` will return the date unmodified. `mustDateModify` will return an error otherwise.",
+   "url": "https://masterminds.github.io/sprig/date.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "date_in_zone",
+   "signature": "date_in_zone string any string → string",
+   "params": [
+    "string",
+    "any",
+    "string"
+   ],
+   "origin": "sprig"
+  },
+  {
+   "name": "date_modify",
+   "signature": "date_modify string time.Time → time.Time",
+   "params": [
+    "string",
+    "time.Time"
+   ],
+   "origin": "sprig"
+  },
+  {
+   "name": "debugf",
+   "signature": "debugf format [arg...]",
+   "params": [
+    "format",
+    "[arg...]"
+   ],
+   "doc": "`debugf` prints a message to stderr prefixed by `chezmoi: debug:` if the\n`--verbose` flag is set. If `--verbose` is not set it does nothing. It returns\nthe empty string. *format* is interpreted as a printf-style format string\nwith the given *arg*s.",
+   "url": "https://www.chezmoi.io/reference/templates/functions/debugf/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "decrypt",
+   "signature": "decrypt ciphertext",
+   "params": [
+    "ciphertext"
+   ],
+   "doc": "`decrypt` decrypts *ciphertext* using chezmoi's configured encryption method.\n\n**Example**\n\n```\n{{ joinPath .chezmoi.sourceDir \".ignored-encrypted-file.age\" | include | decrypt }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/functions/decrypt/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "decryptAES",
+   "signature": "decryptAES string string → string",
+   "params": [
+    "string",
+    "string"
+   ],
+   "doc": "The `decryptAES` function receives a base64 string encoded by the AES-256 CBC\nalgorithm and returns the decoded text.\n\n```\n\"30tEfhuJSVRhpG97XCuWgz2okj7L8vQ1s6V9zVUPeDQ=\" | decryptAES \"secretkey\"\n```",
+   "url": "https://masterminds.github.io/sprig/crypto.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "deepCopy",
+   "signature": "deepCopy any → any",
+   "params": [
+    "any"
+   ],
+   "doc": "The `deepCopy` and `mustDeepCopy` functions takes a value and makes a deep copy\nof the value. This includes dicts and other structures. `deepCopy` panics\nwhen there is a problem while `mustDeepCopy` returns an error to the template\nsystem when there is an error.\n\n```\ndict \"a\" 1 \"b\" 2 | deepCopy\n```",
+   "url": "https://masterminds.github.io/sprig/dicts.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "deepEqual",
+   "signature": "deepEqual any any → bool",
+   "params": [
+    "any",
+    "any"
+   ],
+   "doc": "`deepEqual` returns true if two values are [\"deeply equal\"](https://golang.org/pkg/reflect/#DeepEqual)\n\nWorks for non-primitive types as well (compared to the built-in `eq`).\n\n```\ndeepEqual (list 1 2 3) (list 1 2 3)\n```\n\nThe above will return `true`",
+   "url": "https://masterminds.github.io/sprig/reflection.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "default",
+   "signature": "default any any... → any",
+   "params": [
+    "any",
+    "any..."
+   ],
+   "doc": "To set a simple default value, use `default`:\n\n```\ndefault \"foo\" .Bar\n```\n\nIn the above, if `.Bar` evaluates to a non-empty value, it will be used. But if\nit is empty, `foo` will be returned instead.\n\nThe definition of \"empty\" depends on type:\n\n- Numeric: 0\n- String: \"\"\n- Lists: `[]`\n- Dicts: `{}`\n- Boolean: `false`\n- And always `nil` (aka null)\n\nFor structs, there is no definition of empty, so a struct will never return the\ndefault.",
+   "url": "https://masterminds.github.io/sprig/defaults.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "deleteValueAtPath",
+   "signature": "deleteValueAtPath path dict",
+   "params": [
+    "path",
+    "dict"
+   ],
+   "doc": "`deleteValueAtPath` modifies *dict* to delete the value at *path* and returns\n*dict*. *path* can be either a string containing a `.`-separated list of keys or\na list of keys.\n\nIf *path* does not exist in *dict* then `deleteValueAtPath` returns *dict*\nunchanged.\n\n**Example**\n\n```\n{{ dict \"outer\" (dict \"inner\" \"value\") | deleteValueAtPath \"outer.inner\" | toJson }}\n{{ dict | setValueAtPath \"key1\" \"value1\" | setValueAtPath \"key2.nestedKey\" \"value2\" | toJson }}\n{{ dict | setValueAtPath (list \"key2\" \"nestedKey\") \"value2\" | toJson }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/functions/deleteValueAtPath/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "derivePassword",
+   "signature": "derivePassword uint32 string string string string → string",
+   "params": [
+    "uint32",
+    "string",
+    "string",
+    "string",
+    "string"
+   ],
+   "doc": "The `derivePassword` function can be used to derive a specific password based on\nsome shared \"master password\" constraints. The algorithm for this is\n[well specified](https://masterpassword.app/masterpassword-algorithm.pdf).\n\n```\nderivePassword 1 \"long\" \"password\" \"user\" \"example.com\"\n```\n\nNote that it is considered insecure to store the parts directly in the template.",
+   "url": "https://masterminds.github.io/sprig/crypto.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "dict",
+   "signature": "dict any... → map[string]any",
+   "params": [
+    "any..."
+   ],
+   "doc": "Creating dictionaries is done by calling the `dict` function and passing it a\nlist of pairs.\n\nThe following creates a dictionary with three items:\n\n```\n$myDict := dict \"name1\" \"value1\" \"name2\" \"value2\" \"name3\" \"value 3\"\n```",
+   "url": "https://masterminds.github.io/sprig/dicts.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "dig",
+   "signature": "dig any... → any",
+   "params": [
+    "any..."
+   ],
+   "doc": "The `dig` function traverses a nested set of dicts, selecting keys from a list\nof values. It returns a default value if any of the keys are not found at the\nassociated dict.\n\n```\ndig \"user\" \"role\" \"humanName\" \"guest\" $dict\n```\n\nGiven a dict structured like\n```\n{\n  user: {\n    role: {\n      humanName: \"curator\"\n    }\n  }\n}\n```\n\nthe above would return `\"curator\"`. If the dict lacked even a `user` field,\nthe result would be `\"guest\"`.\n\nDig can be very useful in cases where you'd like to avoid guard clauses,\nespecially since Go's template package's `and` doesn't shortcut. For instance\n`and a.maybeNil a.maybeNil.iNeedThis` will always evaluate\n`a.maybeNil.iNeedThis`, and panic if `a` lacks a `maybeNil` field.)\n\n`dig` accepts its dict argument last in order to support pipelining. For instance:\n```\nmerge a b c | dig \"one\" \"two\" \"three\" \"<missing>\"\n```",
+   "url": "https://masterminds.github.io/sprig/dicts.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "dir",
+   "signature": "dir string → string",
+   "params": [
+    "string"
+   ],
+   "doc": "Return the directory, stripping the last part of the path. So `dir \"foo/bar/baz\"`\nreturns `foo/bar`.",
+   "url": "https://masterminds.github.io/sprig/paths.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "div",
+   "signature": "div any any → int64",
+   "params": [
+    "any",
+    "any"
+   ],
+   "doc": "Perform integer division with `div`",
+   "url": "https://masterminds.github.io/sprig/math.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "divf",
+   "signature": "divf any any... → float64",
+   "params": [
+    "any",
+    "any..."
+   ],
+   "doc": "Perform integer division with `divf`\n\nThis is equivalent to `10 / 2 / 4` and will return `1.25`:\n\n```\ndivf 10 2 4\n```",
+   "url": "https://masterminds.github.io/sprig/mathf.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "doppler",
+   "signature": "doppler key [project [config]]",
+   "params": [
+    "key",
+    "[project",
+    "[config]]"
+   ],
+   "doc": "`doppler` returns the secret for the specified project and configuration from\nDoppler using `doppler secrets download --json --no-file`.\n\nIf either of *project* or *config* are empty or\nomitted, then chezmoi will use the value from the\n`doppler.project` and\n`doppler.config` config variables if they are set and not empty.\n\n**Example**\n\n```\n{{ doppler \"SECRET_NAME\" \"project_name\" \"configuration_name\" }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/doppler-functions/doppler/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "dopplerProjectJson",
+   "signature": "dopplerProjectJson [project [config]]",
+   "params": [
+    "[project",
+    "[config]]"
+   ],
+   "doc": "`dopplerProjectJson` returns the secret for the specified project and\nconfiguration from Doppler using `doppler secrets download --json\n--no-file` as `json` structured data.\n\nIf either of *project* or *config* are empty or\nomitted, then chezmoi will use the value from the\n`doppler.project` and\n`doppler.config` config variables if they are set and not empty.\n\n**Example**\n\n```\n{{ (dopplerProjectJson \"project_name\" \"configuration_name\").SECRET_NAME }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/doppler-functions/dopplerProjectJson/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "duration",
+   "signature": "duration any → string",
+   "params": [
+    "any"
+   ],
+   "doc": "Formats a given amount of seconds as a `time.Duration`.\n\nThis returns 1m35s\n\n```\nduration \"95\"\n```",
+   "url": "https://masterminds.github.io/sprig/date.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "durationRound",
+   "signature": "durationRound any → string",
+   "params": [
+    "any"
+   ],
+   "doc": "Rounds a given duration to the most significant unit. Strings and `time.Duration`\ngets parsed as a duration, while a `time.Time` is calculated as the duration since.\n\nThis return 2h\n\n```\ndurationRound \"2h10m5s\"\n```\n\nThis returns 3mo\n\n```\ndurationRound \"2400h10m5s\"\n```",
+   "url": "https://masterminds.github.io/sprig/date.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "ejsonDecrypt",
+   "signature": "ejsonDecrypt filePath",
+   "params": [
+    "filePath"
+   ],
+   "doc": "`ejsonDecrypt` returns the decrypted content of an ejson-encrypted\nfile.\n\n*filePath* indicates where the encrypted file is located.\n\nThe decrypted file is cached so calling `ejsonDecrypt` multiple times with the\nsame *filePath* will only run through the decryption process once. The cache is\nshared with `ejsonDecryptWithKey`.\n\n**Example**\n\n```\n{{ (ejsonDecrypt \"my-secrets.ejson\").password }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/ejson-functions/ejsonDecrypt/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "ejsonDecryptWithKey",
+   "signature": "ejsonDecryptWithKey filePath key",
+   "params": [
+    "filePath",
+    "key"
+   ],
+   "doc": "`ejsonDecryptWithKey` returns the decrypted content of an\nejson-encrypted file.\n\n*filePath* indicates where the encrypted file is located,\nand *key* is used to decrypt the file.\n\nThe decrypted file is cached so calling `ejsonDecryptWithKey` multiple\ntimes with the same *filePath* will only run through the decryption\nprocess once. The cache is shared with `ejsonDecrypt`.\n\n**Example**\n\n```\n{{ (ejsonDecryptWithKey \"my-secrets.ejson\" \"top-secret-key\").password }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/ejson-functions/ejsonDecryptWithKey/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "empty",
+   "signature": "empty any → bool",
+   "params": [
+    "any"
+   ],
+   "doc": "The `empty` function returns `true` if the given value is considered empty, and\n`false` otherwise. The empty values are listed in the `default` section.\n\n```\nempty .Foo\n```\n\nNote that in Go template conditionals, emptiness is calculated for you. Thus,\nyou rarely need `if empty .Foo`. Instead, just use `if .Foo`.",
+   "url": "https://masterminds.github.io/sprig/defaults.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "encrypt",
+   "signature": "encrypt plaintext",
+   "params": [
+    "plaintext"
+   ],
+   "doc": "`encrypt` encrypts *plaintext* using chezmoi's configured encryption method.",
+   "url": "https://www.chezmoi.io/reference/templates/functions/encrypt/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "encryptAES",
+   "signature": "encryptAES string string → string",
+   "params": [
+    "string",
+    "string"
+   ],
+   "doc": "The `encryptAES` function encrypts text with AES-256 CBC and returns a base64 encoded string.\n\n```\nencryptAES \"secretkey\" \"plaintext\"\n```",
+   "url": "https://masterminds.github.io/sprig/crypto.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "ensureLinePrefix",
+   "signature": "ensureLinePrefix prefix [prefix-to-add] text",
+   "params": [
+    "prefix",
+    "[prefix-to-add]",
+    "text"
+   ],
+   "doc": "`ensureLinePrefix` ensures that each line of *text* starts with *prefix*. If any\nline does not start with *prefix* then *prefix-to-add* is prepended to that\nline.\n\nTypically, `ensureLinePrefix` is used to ensure that lines are commented out,\nsimilar to the [`comment` template function](comment.md). `ensureLinePrefix`\nonly modifies lines that are not already comments, whereas `comment` modifies\nall lines, even if they are already comments.\n\n**Example**\n\n```\n{{ \"### Heading\\nBody\\n\" | ensureLinePrefix \"#\" }}\n{{ \"### Heading\\nBody\\n\" | ensureLinePrefix \"#\" \"# \" }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/functions/ensureLinePrefix/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "env",
+   "signature": "env string → string",
+   "params": [
+    "string"
+   ],
+   "doc": "The `env` function reads an environment variable:\n\n```\nenv \"HOME\"\n```",
+   "url": "https://masterminds.github.io/sprig/os.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "eqFold",
+   "signature": "eqFold string1 string2 [extraString...]",
+   "params": [
+    "string1",
+    "string2",
+    "[extraString...]"
+   ],
+   "doc": "`eqFold` returns the boolean truth of comparing *string1* with *string2* and\nany number of *extraString*s under Unicode case-folding.\n\n**Example**\n\n```\n{{ $commandOutput := output \"path/to/output-FOO.sh\" }}\n{{ if eqFold \"foo\" $commandOutput }}\n# $commandOutput is \"foo\"/\"Foo\"/\"FOO\"...\n{{ else if eqFold \"bar\" $commandOutput }}\n# $commandOutput is \"bar\"/\"Bar\"/\"BAR\"...\n{{ end }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/functions/eqFold/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "exec",
+   "signature": "exec name [arg...]",
+   "params": [
+    "name",
+    "[arg...]"
+   ],
+   "doc": "`exec` executes the command *name* with *arg*s and returns `true` if the command\nsucceeded, `false` if it failed, or an error if the command cannot be found.\nThe command's output is ignored. The execution occurs every time that the\ntemplate is executed. It is the user's responsibility to ensure that executing\nthe command is both idempotent and fast.",
+   "url": "https://www.chezmoi.io/reference/templates/functions/exec/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "exit",
+   "signature": "exit code",
+   "params": [
+    "code"
+   ],
+   "doc": "`exit` stops template execution and causes chezmoi to exit with *code*.",
+   "url": "https://www.chezmoi.io/reference/templates/init-functions/exit/",
+   "origin": "chezmoi",
+   "init": true
+  },
+  {
+   "name": "expandenv",
+   "signature": "expandenv string → string",
+   "params": [
+    "string"
+   ],
+   "doc": "To substitute environment variables in a string, use `expandenv`:\n\n```\nexpandenv \"Your path is set to $PATH\"\n```",
+   "url": "https://masterminds.github.io/sprig/os.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "ext",
+   "signature": "ext string → string",
+   "params": [
+    "string"
+   ],
+   "doc": "Return the file extension.\n\n```\next \"foo.bar\"\n```\n\nThe above returns `.bar`.",
+   "url": "https://masterminds.github.io/sprig/paths.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "fail",
+   "signature": "fail string → string",
+   "params": [
+    "string"
+   ],
+   "doc": "Unconditionally returns an empty `string` and an `error` with the specified\ntext. This is useful in scenarios where other conditionals have determined that\ntemplate rendering should fail.\n\n```\nfail \"Please accept the end user license agreement\"\n```",
+   "url": "https://masterminds.github.io/sprig/flow_control.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "findExecutable",
+   "signature": "findExecutable file path-list",
+   "params": [
+    "file",
+    "path-list"
+   ],
+   "doc": "`findExecutable` searches for an executable named *file* in directories\nidentified by *path-list*. The result will be the executable file concatenated\nwith the matching path. If an executable *file* cannot be found in *path-list*,\n`findExecutable` returns an empty string.\n\n`findExecutable` is provided as an alternative to `lookPath` so\nthat you can interrogate the system PATH as it would be configured after\n`chezmoi apply`. Like `lookPath`, `findExecutable` is not hermetic: its return\nvalue depends on the state of the file system at the moment the template is\nexecuted. Exercise caution when using it in your templates.\n\nThe return value of the first successful call to `findExecutable` is cached, and\nfuture calls to `findExecutable` with the same parameters will return this path.\n\nOn Windows, the resulting path will contain the first found executable extension\nas identified by the environment variable `%PathExt%`.\n\n**Example**\n\n```\n{{ if findExecutable \"mise\" (list \"bin\" \"go/bin\" \".cargo/bin\" \".local/bin\") }}\n# $HOME/.cargo/bin/mise exists and will probably be in $PATH after apply\n{{ end }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/functions/findExecutable/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "findOneExecutable",
+   "signature": "findOneExecutable file-list path-list",
+   "params": [
+    "file-list",
+    "path-list"
+   ],
+   "doc": "`findOneExecutable` searches for an executable from *file-list* in directories\nidentified by *path-list*, finding the first matching executable in the first\nmatching directory (each directory is searched for matching executables in\nturn). The result will be the executable file concatenated with the matching\npath. If an executable from *file-list* cannot be found in *path-list*,\n`findOneExecutable` returns an empty string.\n\n`findOneExecutable` is provided as an alternative to `lookPath`\nso that you can interrogate the system PATH as it would be configured after\n`chezmoi apply`. Like `lookPath`, `findOneExecutable` is not hermetic: its\nreturn value depends on the state of the file system at the moment the template\nis executed. Exercise caution when using it in your templates.\n\nThe return value of the first successful call to `findOneExecutable` is cached,\nand future calls to `findOneExecutable` with the same parameters will return\nthis path.\n\nOn Windows, the resulting path will contain the first found executable extension\nas identified by the environment variable `%PathExt%`.\n\n**Example**\n\n```\n{{ if findOneExecutable (list \"eza\" \"exa\") (list \"bin\" \"go/bin\" \".cargo/bin\" \".local/bin\") }}\n# $HOME/.cargo/bin/exa exists and will probably be in $PATH after apply\n{{ end }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/functions/findOneExecutable/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "first",
+   "signature": "first any → any",
+   "params": [
+    "any"
+   ],
+   "doc": "To get the head item on a list, use `first`.\n\n`first $myList` returns `1`\n\n`first` panics if there is a problem while `mustFirst` returns an error to the\ntemplate engine if there is a problem.",
+   "url": "https://masterminds.github.io/sprig/lists.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "float64",
+   "signature": "float64 any → float64",
+   "params": [
+    "any"
+   ],
+   "origin": "sprig"
+  },
+  {
+   "name": "floor",
+   "signature": "floor any → float64",
+   "params": [
+    "any"
+   ],
+   "doc": "Returns the greatest float value less than or equal to input value\n\n`floor 123.9999` will return `123.0`",
+   "url": "https://masterminds.github.io/sprig/math.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "formatJsonc",
+   "signature": "formatJsonc jsonc",
+   "params": [
+    "jsonc"
+   ],
+   "doc": "`formatJsonc` formats a JSONC value returned from `parseJsonc`.",
+   "url": "https://www.chezmoi.io/reference/templates/jsonc-functions/formatJsonc/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "fromIni",
+   "signature": "fromIni initext",
+   "params": [
+    "initext"
+   ],
+   "doc": "`fromIni` returns the parsed value of *initext*.\n\n**Example**\n\n```\n{{ (fromIni \"[section]\\nkey = value\").section.key }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/functions/fromIni/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "fromJson",
+   "signature": "fromJson jsontext",
+   "params": [
+    "jsontext"
+   ],
+   "doc": "`fromJson` parses *jsontext* as JSON and returns the parsed value.\n\nJSON numbers that can be represented exactly as 64-bit signed integers are\nreturned as such. Otherwise, if the number is in the range of 64-bit IEEE\nfloating point values, it is returned as such. Otherwise, the number is returned\nas a string. See RFC7159 Section 6.",
+   "url": "https://www.chezmoi.io/reference/templates/functions/fromJson/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "fromJsonc",
+   "signature": "fromJsonc jsonctext",
+   "params": [
+    "jsonctext"
+   ],
+   "doc": "`fromJsonc` parses *jsonctext* as JSONC using\n`github.com/tailscale/hujson` and returns the parsed value.",
+   "url": "https://www.chezmoi.io/reference/templates/functions/fromJsonc/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "fromToml",
+   "signature": "fromToml tomltext",
+   "params": [
+    "tomltext"
+   ],
+   "doc": "`fromToml` returns the parsed value of *tomltext*.\n\n**Example**\n\n```\n{{ (fromToml \"[section]\\nkey = \\\"value\\\"\").section.key }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/functions/fromToml/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "fromYaml",
+   "signature": "fromYaml yamltext",
+   "params": [
+    "yamltext"
+   ],
+   "doc": "`fromYaml` returns the parsed value of *yamltext*.\n\n**Example**\n\n```\n{{ (fromYaml \"key1: value\\nkey2: value\").key2 }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/functions/fromYaml/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "genCA",
+   "signature": "genCA string int → sprig.certificate",
+   "params": [
+    "string",
+    "int"
+   ],
+   "doc": "The `genCA` function generates a new, self-signed x509 certificate authority using a\n2048-bit RSA private key.\n\nIt takes the following parameters:\n\n- Subject's common name (cn)\n- Cert validity duration in days\n\nIt returns an object with the following attributes:\n\n- `Cert`: A PEM-encoded certificate\n- `Key`: A PEM-encoded private key\n\nExample:\n\n```\n$ca := genCA \"foo-ca\" 365\n```\n\nNote that the returned object can be passed to the `genSignedCert` function\nto sign a certificate using this CA.",
+   "url": "https://masterminds.github.io/sprig/crypto.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "genCAWithKey",
+   "signature": "genCAWithKey string int string → sprig.certificate",
+   "params": [
+    "string",
+    "int",
+    "string"
+   ],
+   "doc": "The `genCAWithKey` function generates a new, self-signed x509 certificate authority using a\ngiven private key.\n\nIt takes the following parameters:\n\n- Subject's common name (cn)\n- Cert validity duration in days\n- Private key (PEM-encoded); DSA keys are not supported\n\nIt returns an object with the following attributes:\n\n- `Cert`: A PEM-encoded certificate\n- `Key`: A PEM-encoded private key\n\nExample:\n\n```\n$ca := genCAWithKey \"foo-ca\" 365 (genPrivateKey \"rsa\")\n```\n\nNote that the returned object can be passed to the `genSignedCert` function\nto sign a certificate using this CA.",
+   "url": "https://masterminds.github.io/sprig/crypto.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "genPrivateKey",
+   "signature": "genPrivateKey string → string",
+   "params": [
+    "string"
+   ],
+   "doc": "The `genPrivateKey` function generates a new private key encoded into a PEM\nblock.\n\nIt takes one of the values for its first param:\n\n- `ecdsa`: Generate an elliptic curve DSA key (P256)\n- `dsa`: Generate a DSA key (L2048N256)\n- `rsa`: Generate an RSA 4096 key\n- `ed25519`: Generate an Ed25519 key",
+   "url": "https://masterminds.github.io/sprig/crypto.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "genSelfSignedCert",
+   "signature": "genSelfSignedCert string []any []any int → sprig.certificate",
+   "params": [
+    "string",
+    "[]any",
+    "[]any",
+    "int"
+   ],
+   "doc": "The `genSelfSignedCert` function generates a new, self-signed x509 certificate using a\n2048-bit RSA private key.\n\nIt takes the following parameters:\n\n- Subject's common name (cn)\n- Optional list of IPs; may be nil\n- Optional list of alternate DNS names; may be nil\n- Cert validity duration in days\n\nIt returns an object with the following attributes:\n\n- `Cert`: A PEM-encoded certificate\n- `Key`: A PEM-encoded private key\n\nExample:\n\n```\n$cert := genSelfSignedCert \"foo.com\" (list \"10.0.0.1\" \"10.0.0.2\") (list \"bar.com\" \"bat.com\") 365\n```",
+   "url": "https://masterminds.github.io/sprig/crypto.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "genSelfSignedCertWithKey",
+   "signature": "genSelfSignedCertWithKey string []any []any int string → sprig.certificate",
+   "params": [
+    "string",
+    "[]any",
+    "[]any",
+    "int",
+    "string"
+   ],
+   "doc": "The `genSelfSignedCertWithKey` function generates a new, self-signed x509 certificate using a\ngiven private key.\n\nIt takes the following parameters:\n\n- Subject's common name (cn)\n- Optional list of IPs; may be nil\n- Optional list of alternate DNS names; may be nil\n- Cert validity duration in days\n- Private key (PEM-encoded); DSA keys are not supported\n\nIt returns an object with the following attributes:\n\n- `Cert`: A PEM-encoded certificate\n- `Key`: A PEM-encoded private key\n\nExample:\n\n```\n$cert := genSelfSignedCertWithKey \"foo.com\" (list \"10.0.0.1\" \"10.0.0.2\") (list \"bar.com\" \"bat.com\") 365 (genPrivateKey \"ecdsa\")\n```",
+   "url": "https://masterminds.github.io/sprig/crypto.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "genSignedCert",
+   "signature": "genSignedCert string []any []any int sprig.certificate → sprig.certificate",
+   "params": [
+    "string",
+    "[]any",
+    "[]any",
+    "int",
+    "sprig.certificate"
+   ],
+   "doc": "The `genSignedCert` function generates a new, x509 certificate signed by the\nspecified CA, using a 2048-bit RSA private key.\n\nIt takes the following parameters:\n\n- Subject's common name (cn)\n- Optional list of IPs; may be nil\n- Optional list of alternate DNS names; may be nil\n- Cert validity duration in days\n- CA (see `genCA`)\n\nExample:\n\n```\n$ca := genCA \"foo-ca\" 365\n$cert := genSignedCert \"foo.com\" (list \"10.0.0.1\" \"10.0.0.2\") (list \"bar.com\" \"bat.com\") 365 $ca\n```",
+   "url": "https://masterminds.github.io/sprig/crypto.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "genSignedCertWithKey",
+   "signature": "genSignedCertWithKey string []any []any int sprig.certificate string → sprig.certificate",
+   "params": [
+    "string",
+    "[]any",
+    "[]any",
+    "int",
+    "sprig.certificate",
+    "string"
+   ],
+   "doc": "The `genSignedCertWithKey` function generates a new, x509 certificate signed by the\nspecified CA, using a given private key.\n\nIt takes the following parameters:\n\n- Subject's common name (cn)\n- Optional list of IPs; may be nil\n- Optional list of alternate DNS names; may be nil\n- Cert validity duration in days\n- CA (see `genCA`)\n- Private key (PEM-encoded); DSA keys are not supported\n\nExample:\n\n```\n$ca := genCA \"foo-ca\" 365\n$cert := genSignedCert \"foo.com\" (list \"10.0.0.1\" \"10.0.0.2\") (list \"bar.com\" \"bat.com\") 365 $ca (genPrivateKey \"ed25519\")\n```",
+   "url": "https://masterminds.github.io/sprig/crypto.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "get",
+   "signature": "get map[string]any string → any",
+   "params": [
+    "map[string]any",
+    "string"
+   ],
+   "doc": "Given a map and a key, get the value from the map.\n\n```\nget $myDict \"name1\"\n```\n\nThe above returns `\"value1\"`\n\nNote that if the key is not found, this operation will simply return `\"\"`. No error\nwill be generated.",
+   "url": "https://masterminds.github.io/sprig/dicts.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "getHostByName",
+   "signature": "getHostByName string → string",
+   "params": [
+    "string"
+   ],
+   "doc": "The `getHostByName` receives a domain name and returns the ip address.\n\n```\ngetHostByName \"www.google.com\" would return the corresponding ip address of www.google.com\n```",
+   "url": "https://masterminds.github.io/sprig/network.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "getRedirectedURL",
+   "signature": "getRedirectedURL url",
+   "params": [
+    "url"
+   ],
+   "doc": "`getRedirectedURL` returns the final URL after following any HTTP redirects\nfrom the given *url*. If the *url* does not redirect, it returns the original\n*url*.\n\n`getRedirectedURL` is not hermetic: its return value depends on the state of\nthe network and the remote server at the moment the template is executed.\nExercise caution when using it in your templates.\n\n**Example**\n\n```\n{{ getRedirectedURL \"https://github.com/twpayne/chezmoi/releases/latest\" }}\n{{ getRedirectedURL \"https://github.com/twpayne/chezmoi/raw/HEAD/README.md\" }}\n{{ getRedirectedURL \"https://git.io/chezmoi\" }}\n```\n\nThis will return something like:\n\n```\nhttps://github.com/twpayne/chezmoi/releases/tag/v2.62.7\nhttps://raw.githubusercontent.com/twpayne/chezmoi/aa57d1d773715e02103e87f78c58b99f9b91fc0c/README.md\nhttps://raw.githubusercontent.com/twpayne/chezmoi/master/assets/scripts/install.sh\n```",
+   "url": "https://www.chezmoi.io/reference/templates/functions/getRedirectedURL/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "gitHubKeys",
+   "signature": "gitHubKeys user",
+   "params": [
+    "user"
+   ],
+   "doc": "`gitHubKeys` returns *user*'s public SSH keys from GitHub using the GitHub API.\nThe returned value is a slice of structs with `.ID` and `.Key` fields.\n\n**Warning**\n\nIf you use this function to populate your `~/.ssh/authorized_keys` file\nthen you potentially open SSH access to anyone who is able to modify or add\nto your GitHub public SSH keys, possibly including certain GitHub\nemployees. You should not use this function on publicly-accessible machines\nand should always verify that no unwanted keys have been added, for example\nby using the `-v` / `--verbose` option when running `chezmoi apply` or\n`chezmoi update`.\n\nAdditionally, GitHub automatically removes keys which haven't been used in\nthe last year. This may cause your keys to be removed from\n`~/.ssh/authorized_keys` suddenly, and without any warning or indication of\nthe removal. You should provide one or more keys in plain text alongside\nthis function to avoid unknowingly losing remote access to your machine.\n\n**Example**\n\n```\n{{ range gitHubKeys \"user\" }}\n{{- .Key }}\n{{ end }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/github-functions/gitHubKeys/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "gitHubLatestRelease",
+   "signature": "gitHubLatestRelease owner-repo",
+   "params": [
+    "owner-repo"
+   ],
+   "doc": "`gitHubLatestRelease` calls the GitHub API to retrieve the latest release about\nthe given *owner-repo*, returning structured data as defined by the\nGitHub Go API bindings.\n\nCalls to `gitHubLatestRelease` are cached so calling `gitHubLatestRelease` with\nthe same *owner-repo* will only result in one call to the GitHub API.\n\n**Example**\n\n```\n{{ (gitHubLatestRelease \"docker/compose\").TagName }}\n```\n\n**Hint**\n\nSome fields in the returned object have type `*string`. Use the\n`toString` template function to convert these to strings.",
+   "url": "https://www.chezmoi.io/reference/templates/github-functions/gitHubLatestRelease/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "gitHubLatestReleaseAssetURL",
+   "signature": "gitHubLatestReleaseAssetURL owner-repo pattern",
+   "params": [
+    "owner-repo",
+    "pattern"
+   ],
+   "doc": "`gitHubLatestReleaseAssetURL` calls the GitHub API to retrieve the latest\nrelease about the given *owner-repo*, returning structured data as defined by\nthe GitHub Go API bindings. It then iterates through all the\nrelease's assets, returning the first one that matches *pattern*. *pattern* is\na shell pattern as described in `path.Match`.\n\nCalls to `gitHubLatestReleaseAssetURL` are cached so calling\n`gitHubLatestReleaseAssetURL` with the same *owner-repo* will only result in one\ncall to the GitHub API.\n\n**Example**\n\n```\n{{ gitHubLatestReleaseAssetURL \"FiloSottile/age\" (printf \"age-*-%s-%s.tar.gz\" .chezmoi.os .chezmoi.arch) }}\n{{ gitHubLatestReleaseAssetURL \"twpayne/chezmoi\" (printf \"chezmoi-%s-%s\" .chezmoi.os .chezmoi.arch) }}\n\n```\n**Hint**\n\nSome fields in the returned object have type `*string`. Use the\n`toString` template function to convert these to strings.",
+   "url": "https://www.chezmoi.io/reference/templates/github-functions/gitHubLatestReleaseAssetURL/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "gitHubLatestTag",
+   "signature": "gitHubLatestTag owner-repo",
+   "params": [
+    "owner-repo"
+   ],
+   "doc": "`gitHubLatestTag` calls the GitHub API to retrieve the latest tag for the given\n*owner-repo*, returning structured data as defined by the GitHub Go API\nbindings.\n\nCalls to `gitHubLatestTag` are cached the same as `githubTags`,\nso calling `gitHubLatestTag` with the same *owner-repo* will only result in one\ncall to the GitHub API.\n\n**Example**\n\n```\n{{ (gitHubLatestTag \"docker/compose\").Name }}\n```\n\n**Warning**\n\n`gitHubLatestTag` returns the first tag returned by the list repository\ntags GitHub API endpoint. Although this seems to be the most\nrecent tag, the GitHub API documentation does not specify the order of the\nreturned tags.\n\n**Hint**\n\nSome fields in the returned object have type `*string`. Use the\n`toString` template function to convert these to strings.",
+   "url": "https://www.chezmoi.io/reference/templates/github-functions/gitHubLatestTag/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "gitHubRelease",
+   "signature": "gitHubRelease owner-repo version",
+   "params": [
+    "owner-repo",
+    "version"
+   ],
+   "doc": "`gitHubRelease` calls the GitHub API to retrieve the latest releases about\nthe given *owner-repo*, It iterates through all the versions of the release,\nfetching the first entry equal to *version*.\n\nIt then returns structured data as defined by the GitHub Go API bindings.\n\nCalls to `gitHubRelease` are cached so calling `gitHubRelease` with\nthe same *owner-repo* *version* will only result in one call to the GitHub API.\n\n**Example**\n\n```\n{{ (gitHubRelease \"docker/compose\" \"v2.29.1\").TagName }}\n```\n\n**Hint**\n\nSome fields in the returned object have type `*string`. Use the\n`toString` template function to convert these to strings.",
+   "url": "https://www.chezmoi.io/reference/templates/github-functions/gitHubRelease/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "gitHubReleaseAssetURL",
+   "signature": "gitHubReleaseAssetURL owner-repo version pattern",
+   "params": [
+    "owner-repo",
+    "version",
+    "pattern"
+   ],
+   "doc": "`gitHubReleaseAssetURL` calls the GitHub API to retrieve the latest\nreleases about the given *owner-repo*, returning structured data as defined by\nthe GitHub Go API bindings. It iterates through all the versions of\nthe release, returning the first entry equal to *version*. It then iterates\nthrough all the release's assets, returning the first one that matches\n*pattern*. *pattern* is a shell pattern as described in `path.Match`.\n\nCalls to `gitHubReleaseAssetURL` are cached so calling\n`gitHubReleaseAssetURL` with the same *owner-repo* will only result in one\ncall to the GitHub API.\n\n**Example**\n\n```\n{{ gitHubReleaseAssetURL \"FiloSottile/age\" \"age v1.2.0\" (printf \"age-*-%s-%s.tar.gz\" .chezmoi.os .chezmoi.arch) }}\n{{ gitHubReleaseAssetURL \"twpayne/chezmoi\" \"v2.50.0\" (printf \"chezmoi-%s-%s\" .chezmoi.os .chezmoi.arch) }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/github-functions/gitHubReleaseAssetURL/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "gitHubReleases",
+   "signature": "gitHubReleases owner-repo",
+   "params": [
+    "owner-repo"
+   ],
+   "doc": "`gitHubReleases` calls the GitHub API to retrieve the first page of releases for\nthe given *owner-repo*, returning structured data as defined by the\nGitHub Go API bindings.\n\nCalls to `gitHubReleases` are cached so calling `gitHubReleases` with the same\n*owner-repo* will only result in one call to the GitHub API.\n\n**Example**\n\n```\n{{ (index (gitHubReleases \"docker/compose\") 0).TagName }}\n```\n\n**Note**\n\nThe maximum number of items returned by `gitHubReleases` is determined by\ndefault page size for the GitHub API.\n\n**Warning**\n\nThe values returned by `gitHubReleases` are not directly queryable via the\n`jq` function and must instead be converted through JSON:\n\n```\n{{ gitHubReleases \"docker/compose\" | toJson | fromJson | jq \".[0].tag_name\" }}\n```\n\n**Hint**\n\nSome fields in the returned object have type `*string`. Use the\n`toString` template function to convert these to strings.",
+   "url": "https://www.chezmoi.io/reference/templates/github-functions/gitHubReleases/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "gitHubTags",
+   "signature": "gitHubTags owner-repo",
+   "params": [
+    "owner-repo"
+   ],
+   "doc": "`gitHubTags` calls the GitHub API to retrieve the first page of tags for the\ngiven *owner-repo*, returning structured data as defined by the\nGitHub Go API bindings.\n\nCalls to `gitHubTags` are cached so calling `gitHubTags` with the same\n*owner-repo* will only result in one call to the GitHub API.\n\n**Example**\n\n```\n{{ (index (gitHubTags \"docker/compose\") 0).Name }}\n```\n\nThe maximum number of items returned by `gitHubReleases` is determined by\ndefault page size for the GitHub API.\n\n**Warning**\n\nThe values returned by `gitHubTags` are not directly queryable via the\n`jq` function and must instead be converted through JSON:\n\n```\n{{ gitHubTags \"docker/compose\" | toJson | fromJson | jq \".[0].name\" }}\n```\n\n**Hint**\n\nSome fields in the returned object have type `*string`. Use the\n`toString` template function to convert these to strings.",
+   "url": "https://www.chezmoi.io/reference/templates/github-functions/gitHubTags/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "glob",
+   "signature": "glob pattern",
+   "params": [
+    "pattern"
+   ],
+   "doc": "`glob` returns the list of files matching *pattern* according to\n`doublestar.Glob`. Relative paths are interpreted relative to the\ndestination directory.",
+   "url": "https://www.chezmoi.io/reference/templates/functions/glob/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "globCaseInsensitive",
+   "signature": "globCaseInsensitive pattern",
+   "params": [
+    "pattern"
+   ],
+   "doc": "`globCaseInsensitive` returns the case-insensitive list of files matching\n*pattern* according to `doublestar.Glob`. Relative paths are interpreted\nrelative to the destination directory.",
+   "url": "https://www.chezmoi.io/reference/templates/functions/globCaseInsensitive/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "gopass",
+   "signature": "gopass gopass-name",
+   "params": [
+    "gopass-name"
+   ],
+   "doc": "`gopass` returns passwords stored in gopass using the gopass CLI\n(`gopass`). *gopass-name* is passed to `gopass show --password $GOPASS_NAME` and\nthe first line of the output of `gopass` is returned with the trailing newline\nstripped. The output from `gopass` is cached so calling `gopass` multiple times\nwith the same *gopass-name* will only invoke `gopass` once.\n\n**Example**\n\n```\n{{ gopass \"$PASS_NAME\" }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/gopass-functions/gopass/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "gopassCat",
+   "signature": "gopassCat secret",
+   "params": [
+    "secret"
+   ],
+   "doc": "`gopassCat` returns binary secrets stored in gopass using the gopass\nCLI (`gopass`). *secret* is passed to `gopass cat $SECRET` and the output is\nreturned. The output from `gopassCat` is cached so calling `gopassCat` multiple\ntimes with the same *secret* will only invoke `gopass` once.",
+   "url": "https://www.chezmoi.io/reference/templates/gopass-functions/gopassCat/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "gopassRaw",
+   "signature": "gopassRaw gopass-name",
+   "params": [
+    "gopass-name"
+   ],
+   "doc": "`gopass` returns raw passwords stored in gopass using the gopass CLI\n(`gopass`). *gopass-name* is passed to `gopass show --noparsing $GOPASS_NAME`\nand the output is returned. The output from `gopassRaw` is cached so calling\n`gopassRaw` multiple times with the same *gopass-name* will only invoke `gopass`\nonce.",
+   "url": "https://www.chezmoi.io/reference/templates/gopass-functions/gopassRaw/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "has",
+   "signature": "has any any → bool",
+   "params": [
+    "any",
+    "any"
+   ],
+   "doc": "Test to see if a list has a particular element.\n\n```\nhas 4 $myList\n```\n\nThe above would return `true`, while `has \"hello\" $myList` would return false.\n\n`has` panics if there is a problem while `mustHas` returns an error to the\ntemplate engine if there is a problem.",
+   "url": "https://masterminds.github.io/sprig/lists.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "hasKey",
+   "signature": "hasKey map[string]any string → bool",
+   "params": [
+    "map[string]any",
+    "string"
+   ],
+   "doc": "The `hasKey` function returns `true` if the given dict contains the given key.\n\n```\nhasKey $myDict \"name1\"\n```\n\nIf the key is not found, this returns `false`.",
+   "url": "https://masterminds.github.io/sprig/dicts.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "hasPrefix",
+   "signature": "hasPrefix string string → bool",
+   "params": [
+    "string",
+    "string"
+   ],
+   "doc": "The `hasPrefix` and `hasSuffix` functions test whether a string has a given\nprefix or suffix:\n\n```\nhasPrefix \"cat\" \"catch\"\n```\n\nThe above returns `true` because `catch` has the prefix `cat`.",
+   "url": "https://masterminds.github.io/sprig/strings.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "hasSuffix",
+   "signature": "hasSuffix string string → bool",
+   "params": [
+    "string",
+    "string"
+   ],
+   "doc": "The `hasPrefix` and `hasSuffix` functions test whether a string has a given\nprefix or suffix:\n\n```\nhasPrefix \"cat\" \"catch\"\n```\n\nThe above returns `true` because `catch` has the prefix `cat`.",
+   "url": "https://masterminds.github.io/sprig/strings.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "hello",
+   "signature": "hello → string",
+   "origin": "sprig"
+  },
+  {
+   "name": "hexDecode",
+   "signature": "hexDecode hextext",
+   "params": [
+    "hextext"
+   ],
+   "doc": "`hexDecode` returns *hextext* decoded from a hex-encoding string.\n\n**Example**\n\n```\n{{ hexDecode \"68656c6c6f\" }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/functions/hexDecode/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "hexEncode",
+   "signature": "hexEncode string",
+   "params": [
+    "string"
+   ],
+   "doc": "`hexEncode` returns *string* encoded as a hex string.\n\n**Example**\n\n```\n{{ hexEncode \"example\" }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/functions/hexEncode/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "htmlDate",
+   "signature": "htmlDate any → string",
+   "params": [
+    "any"
+   ],
+   "doc": "The `htmlDate` function formats a date for inserting into an HTML date picker\ninput field.\n\n```\nnow | htmlDate\n```",
+   "url": "https://masterminds.github.io/sprig/date.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "htmlDateInZone",
+   "signature": "htmlDateInZone any string → string",
+   "params": [
+    "any",
+    "string"
+   ],
+   "doc": "Same as htmlDate, but with a timezone.\n\n```\nhtmlDateInZone (now) \"UTC\"\n```",
+   "url": "https://masterminds.github.io/sprig/date.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "htpasswd",
+   "signature": "htpasswd string string → string",
+   "params": [
+    "string",
+    "string"
+   ],
+   "doc": "The `htpasswd` function takes a `username` and `password` and generates a `bcrypt` hash of the password. The result can be used for basic authentication on an [Apache HTTP Server](https://httpd.apache.org/docs/2.4/misc/password_encryptions.html#basic).\n\n```\nhtpasswd \"myUser\" \"myPassword\"\n```\n\nNote that it is insecure to store the password directly in the template.",
+   "url": "https://masterminds.github.io/sprig/crypto.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "include",
+   "signature": "include filename",
+   "params": [
+    "filename"
+   ],
+   "doc": "`include` returns the literal contents of the file named `*filename*`. Relative\npaths are interpreted relative to the source directory.",
+   "url": "https://www.chezmoi.io/reference/templates/functions/include/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "includeTemplate",
+   "signature": "includeTemplate filename [data]",
+   "params": [
+    "filename",
+    "[data]"
+   ],
+   "doc": "`includeTemplate` returns the result of executing the contents of *filename*\nwith the optional *data*. Relative paths are first searched for in\n`.chezmoitemplates` and, if not found, are interpreted relative to the source\ndirectory.",
+   "url": "https://www.chezmoi.io/reference/templates/functions/includeTemplate/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "indent",
+   "signature": "indent int string → string",
+   "params": [
+    "int",
+    "string"
+   ],
+   "doc": "The `indent` function indents every line in a given string to the specified\nindent width. This is useful when aligning multi-line strings:\n\n```\nindent 4 $lots_of_text\n```\n\nThe above will indent every line of text by 4 space characters.",
+   "url": "https://masterminds.github.io/sprig/strings.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "initial",
+   "signature": "initial any → []any",
+   "params": [
+    "any"
+   ],
+   "doc": "This compliments `last` by returning all _but_ the last element.\n`initial $myList` returns `[1 2 3 4]`.\n\n`initial` panics if there is a problem while `mustInitial` returns an error to the\ntemplate engine if there is a problem.",
+   "url": "https://masterminds.github.io/sprig/lists.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "initials",
+   "signature": "initials string → string",
+   "params": [
+    "string"
+   ],
+   "doc": "Given multiple words, take the first letter of each word and combine.\n\n```\ninitials \"First Try\"\n```\n\nThe above returns `FT`",
+   "url": "https://masterminds.github.io/sprig/strings.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "int",
+   "signature": "int any → int",
+   "params": [
+    "any"
+   ],
+   "origin": "sprig"
+  },
+  {
+   "name": "int64",
+   "signature": "int64 any → int64",
+   "params": [
+    "any"
+   ],
+   "origin": "sprig"
+  },
+  {
+   "name": "ioreg",
+   "signature": "ioreg",
+   "doc": "On macOS, `ioreg` returns the structured output of the `ioreg -a -l` command,\nwhich includes detailed information about the I/O Kit registry.\n\nOn non-macOS operating systems, `ioreg` returns `nil`.\n\nThe output from `ioreg` is cached so multiple calls to the `ioreg` function\nwill only execute the `ioreg -a -l` command once.\n\n**Example**\n\n```\n{{ if eq .chezmoi.os \"darwin\" }}\n{{   $serialNumber := index ioreg \"IORegistryEntryChildren\" 0 \"IOPlatformSerialNumber\" }}\n{{ end }}\n```\n\n**Warning**\n\nThe `ioreg` function can be very slow and should not be used. It will be\nremoved in a later version of chezmoi.",
+   "url": "https://www.chezmoi.io/reference/templates/functions/ioreg/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "isAbs",
+   "signature": "isAbs string → bool",
+   "params": [
+    "string"
+   ],
+   "doc": "To check whether a path is absolute, use `isAbs`.",
+   "url": "https://masterminds.github.io/sprig/paths.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "isExecutable",
+   "signature": "isExecutable file",
+   "params": [
+    "file"
+   ],
+   "doc": "`isExecutable` returns true if a file is executable.\n\n**Example**\n\n```\n{{ if isExecutable \"/bin/echo\" }}\n# echo is executable\n{{ end }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/functions/isExecutable/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "join",
+   "signature": "join string any → string",
+   "params": [
+    "string",
+    "any"
+   ],
+   "doc": "Join a list of strings into a single string, with the given separator.\n\n```\nlist \"hello\" \"world\" | join \"_\"\n```\n\nThe above will produce `hello_world`\n\n`join` will try to convert non-strings to a string value:\n\n```\nlist 1 2 3 | join \"+\"\n```\n\nThe above will produce `1+2+3`",
+   "url": "https://masterminds.github.io/sprig/string_slice.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "joinPath",
+   "signature": "joinPath element...",
+   "params": [
+    "element..."
+   ],
+   "doc": "`joinPath` joins any number of path elements into a single path, separating\nthem with the OS-specific path separator. Empty elements are ignored. The\nresult is cleaned. If the argument list is empty or all its elements are empty,\n`joinPath` returns an empty string. On Windows, the result will only be a UNC\npath if the first non-empty element is a UNC path.\n\n**Example**\n\n```text\n{{ joinPath .chezmoi.homeDir \".zshrc\" }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/functions/joinPath/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "jq",
+   "signature": "jq query input",
+   "params": [
+    "query",
+    "input"
+   ],
+   "doc": "`jq` runs the jq query *query* against *input* and returns a list of\nresults.\n\n**Example**\n\n```\n{{ dict \"key\" \"value\" | jq \".key\" | first }}\n```\n\n**Warning**\n\n`jq` uses `github.com/itchyny/gojq`, which behaves slightly\ndifferently to the `jq` command in some edge cases.",
+   "url": "https://www.chezmoi.io/reference/templates/functions/jq/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "kebabcase",
+   "signature": "kebabcase string → string",
+   "params": [
+    "string"
+   ],
+   "doc": "Convert string from camelCase to kebab-case.\n\n```\nkebabcase \"FirstName\"\n```\n\nThis above will produce `first-name`.",
+   "url": "https://masterminds.github.io/sprig/strings.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "keepassxc",
+   "signature": "keepassxc entry",
+   "params": [
+    "entry"
+   ],
+   "doc": "`keepassxc` returns structured data for *entry* using `keepassxc-cli`.\n\nThe output from `keepassxc-cli` is parsed into key-value pairs and cached so\ncalling `keepassxc` multiple times with the same *entry* will only invoke\n`keepassxc-cli` once.\n\n**Example**\n\n```\nusername = {{ (keepassxc \"example.com\").UserName }}\npassword = {{ (keepassxc \"example.com\").Password }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/keepassxc-functions/keepassxc/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "keepassxcAttachment",
+   "signature": "keepassxcAttachment entry name",
+   "params": [
+    "entry",
+    "name"
+   ],
+   "doc": "`keepassxcAttachment` returns the attachment with *name* of *entry* using\n`keepassxc-cli`.\n\n**Info**\n\n`keepassxcAttachment` requires `keepassxc-cli` version 2.7.0 or later.\n\n**Example**\n\n```\n{{- keepassxcAttachment \"SSH Config\" \"config\" -}}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/keepassxc-functions/keepassxcAttachment/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "keepassxcAttribute",
+   "signature": "keepassxcAttribute entry attribute",
+   "params": [
+    "entry",
+    "attribute"
+   ],
+   "doc": "`keepassxcAttribute` returns the attribute *attribute* of *entry* using\n`keepassxc-cli`, with any leading or trailing whitespace removed.\n\n**Example**\n\n```\n{{ keepassxcAttribute \"SSH Key\" \"private-key\" }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/keepassxc-functions/keepassxcAttribute/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "keeper",
+   "signature": "keeper uid",
+   "params": [
+    "uid"
+   ],
+   "doc": "`keeper` returns structured data retrieved from Keeper using the\nCommander CLI. *uid* is passed to `keeper get --format=json` and the\noutput is parsed as JSON.",
+   "url": "https://www.chezmoi.io/reference/templates/keeper-functions/keeper/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "keeperDataFields",
+   "signature": "keeperDataFields uid",
+   "params": [
+    "uid"
+   ],
+   "doc": "`keeperDataFields` returns the `.data.fields` elements of `keeper get\n--format=json *uid*` indexed by `type`.\n\n## Examples\n\n```text\nurl = {{ (keeperDataFields \"$UID\").url }}\nlogin = {{ index (keeperDataFields \"$UID\").login 0 }}\npassword = {{ index (keeperDataFields \"$UID\").password 0 }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/keeper-functions/keeperDataFields/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "keeperFindPassword",
+   "signature": "keeperFindPassword query",
+   "params": [
+    "query"
+   ],
+   "doc": "`keeperFindPassword` returns the output of `keeper find-password query`. *query*\ncan be a UID or a path.",
+   "url": "https://www.chezmoi.io/reference/templates/keeper-functions/keeperFindPassword/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "keyring",
+   "signature": "keyring service user",
+   "params": [
+    "service",
+    "user"
+   ],
+   "doc": "`keyring` retrieves the value associated with *service* and *user* from the\nuser's keyring.\n\n| OS      | Keyring                     |\n| ------- | --------------------------- |\n| macOS   | Keychain                    |\n| Linux   | GNOME Keyring               |\n| Windows | Windows Credentials Manager |\n| FreeBSD | GNOME Keyring               |\n\n**Example**\n\n```\n[github]\n    user = {{ .github.user | quote }}\n    token = {{ keyring \"github\" .github.user | quote }}\n```\n\n**Warning**\n\nOn FreeBSD, the `keyring` template function is only available if chezmoi\nwas compiled with cgo enabled. The official release binaries of chezmoi are\n**not** compiled with cgo enabled, and `keyring` will always return an\nempty string.",
+   "url": "https://www.chezmoi.io/reference/templates/keyring-functions/keyring/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "keys",
+   "signature": "keys map[string]any... → []string",
+   "params": [
+    "map[string]any..."
+   ],
+   "doc": "The `keys` function will return a `list` of all of the keys in one or more `dict`\ntypes. Since a dictionary is _unordered_, the keys will not be in a predictable order.\nThey can be sorted with `sortAlpha`.\n\n```\nkeys $myDict | sortAlpha\n```\n\nWhen supplying multiple dictionaries, the keys will be concatenated. Use the `uniq`\nfunction along with `sortAlpha` to get a unqiue, sorted list of keys.\n\n```\nkeys $myDict $myOtherDict | uniq | sortAlpha\n```",
+   "url": "https://masterminds.github.io/sprig/dicts.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "kindIs",
+   "signature": "kindIs string any → bool",
+   "params": [
+    "string",
+    "any"
+   ],
+   "origin": "sprig"
+  },
+  {
+   "name": "kindOf",
+   "signature": "kindOf any → string",
+   "params": [
+    "any"
+   ],
+   "origin": "sprig"
+  },
+  {
+   "name": "last",
+   "signature": "last any → any",
+   "params": [
+    "any"
+   ],
+   "doc": "To get the last item on a list, use `last`:\n\n`last $myList` returns `5`. This is roughly analogous to reversing a list and\nthen calling `first`.",
+   "url": "https://masterminds.github.io/sprig/lists.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "lastpass",
+   "signature": "lastpass id",
+   "params": [
+    "id"
+   ],
+   "doc": "`lastpass` returns structured data from LastPass using the LastPass\nCLI (`lpass`). *id* is passed to `lpass show --json $ID` and the output\nfrom `lpass` is parsed as JSON. In addition, the `note` field, if present, is\nfurther parsed as colon-separated key-value pairs. The structured data is an\narray so typically the `index` function is used to extract the first item. The\noutput from `lastpass` is cached so calling `lastpass` multiple times with the\nsame *id* will only invoke `lpass` once.\n\n**Example**\n\n```\ngithubPassword = {{ (index (lastpass \"GitHub\") 0).password | quote }}\n{{ (index (lastpass \"SSH\") 0).note.privateKey }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/lastpass-functions/lastpass/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "lastpassRaw",
+   "signature": "lastpassRaw id",
+   "params": [
+    "id"
+   ],
+   "doc": "`lastpassRaw` returns structured data from LastPass using the\nLastPass CLI (`lpass`). It behaves identically to the `lastpass`\nfunction, except that no further parsing is done on the `note` field.\n\n**Example**\n\n```\n{{ (index (lastpassRaw \"SSH Private Key\") 0).note }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/lastpass-functions/lastpassRaw/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "list",
+   "signature": "list any... → []any",
+   "params": [
+    "any..."
+   ],
+   "origin": "sprig"
+  },
+  {
+   "name": "lookPath",
+   "signature": "lookPath file",
+   "params": [
+    "file"
+   ],
+   "doc": "`lookPath` searches for an executable named *file* in the directories named by\nthe `PATH` environment variable. If file contains a slash, it is tried directly\nand the `PATH` is not consulted. The result may be an absolute path or a path\nrelative to the current directory. If *file* is not found, `lookPath` returns\nan empty string.\n\n`lookPath` is not hermetic: its return value depends on the state of the\nenvironment and the file system at the moment the template is executed. Exercise\ncaution when using it in your templates.\n\nThe return value of the first successful call to `lookPath` is cached, and\nfuture calls to `lookPath` for the same *file* will return this path.\n\n**Example**\n\n```\n{{ if lookPath \"diff-so-fancy\" }}\n# diff-so-fancy is in $PATH\n{{ end }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/functions/lookPath/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "lower",
+   "signature": "lower string → string",
+   "params": [
+    "string"
+   ],
+   "doc": "Convert the entire string to lowercase:\n\n```\nlower \"HELLO\"\n```\n\nThe above returns `hello`",
+   "url": "https://masterminds.github.io/sprig/strings.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "lstat",
+   "signature": "lstat name",
+   "params": [
+    "name"
+   ],
+   "doc": "`lstat` runs `os.Lstat` on *name*. If *name* exists it returns\nstructured data. If *name* does not exist then it returns a false value. If\n`os.Lstat` returns any other error then it raises an error. The structured value\nreturned if *name* exists contains the fields `name`, `size`, `mode`, `perm`,\n`modTime`, `isDir`, and `type`.\n\n`lstat` is not hermetic: its return value depends on the state of the file\nsystem at the moment the template is executed. Exercise caution when using it in\nyour templates.\n\n**Example**\n\n```\n{{ if eq (joinPath .chezmoi.homeDir \".xinitrc\" | lstat).type \"symlink\" }}\n# ~/.xinitrc exists and is a symlink\n{{ end }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/functions/lstat/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "max",
+   "signature": "max any any... → int64",
+   "params": [
+    "any",
+    "any..."
+   ],
+   "doc": "Return the largest of a series of integers:\n\nThis will return `3`:\n\n```\nmax 1 2 3\n```",
+   "url": "https://masterminds.github.io/sprig/math.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "maxf",
+   "signature": "maxf any any... → float64",
+   "params": [
+    "any",
+    "any..."
+   ],
+   "doc": "Return the largest of a series of floats:\n\nThis will return `3`:\n\n```\nmaxf 1 2.5 3\n```",
+   "url": "https://masterminds.github.io/sprig/mathf.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "merge",
+   "signature": "merge map[string]any map[string]any... → any",
+   "params": [
+    "map[string]any",
+    "map[string]any..."
+   ],
+   "doc": "Merge two or more dictionaries into one, giving precedence to the dest dictionary:\n\n```\n$newdict := merge $dest $source1 $source2\n```\n\nThis is a deep merge operation but not a deep copy operation. Nested objects that\nare merged are the same instance on both dicts. If you want a deep copy along\nwith the merge than use the `deepCopy` function along with merging. For example,\n\n```\ndeepCopy $source | merge $dest\n```\n\n`mustMerge` will return an error in case of unsuccessful merge.",
+   "url": "https://masterminds.github.io/sprig/dicts.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "mergeOverwrite",
+   "signature": "mergeOverwrite map[string]any map[string]any... → any",
+   "params": [
+    "map[string]any",
+    "map[string]any..."
+   ],
+   "doc": "Merge two or more dictionaries into one, giving precedence from **right to left**, effectively\noverwriting values in the dest dictionary:\n\nGiven:\n\n```\ndst:\n  default: default\n  overwrite: me\n  key: true\n\nsrc:\n  overwrite: overwritten\n  key: false\n```\n\nwill result in:\n\n```\nnewdict:\n  default: default\n  overwrite: overwritten\n  key: false\n```\n\n```\n$newdict := mergeOverwrite $dest $source1 $source2\n```\n\nThis is a deep merge operation but not a deep copy operation. Nested objects that\nare merged are the same instance on both dicts. If you want a deep copy along\nwith the merge than use the `deepCopy` function along with merging. For example,\n\n```\ndeepCopy $source | mergeOverwrite $dest\n```\n\n`mustMergeOverwrite` will return an error in case of unsuccessful merge.",
+   "url": "https://masterminds.github.io/sprig/dicts.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "min",
+   "signature": "min any any... → int64",
+   "params": [
+    "any",
+    "any..."
+   ],
+   "doc": "Return the smallest of a series of integers.\n\n`min 1 2 3` will return `1`",
+   "url": "https://masterminds.github.io/sprig/math.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "minf",
+   "signature": "minf any any... → float64",
+   "params": [
+    "any",
+    "any..."
+   ],
+   "doc": "Return the smallest of a series of floats.\n\nThis will return `1.5`:\n\n```\nminf 1.5 2 3\n```",
+   "url": "https://masterminds.github.io/sprig/mathf.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "mod",
+   "signature": "mod any any → int64",
+   "params": [
+    "any",
+    "any"
+   ],
+   "doc": "Modulo with `mod`",
+   "url": "https://masterminds.github.io/sprig/math.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "mozillaInstallHash",
+   "signature": "mozillaInstallHash path",
+   "params": [
+    "path"
+   ],
+   "doc": "`mozillaInstallHash` returns the Mozilla install hash for *path*. This is a\nconvenience function to assist the management of Firefox profiles.",
+   "url": "https://www.chezmoi.io/reference/templates/functions/mozillaInstallHash/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "mul",
+   "signature": "mul any any... → int64",
+   "params": [
+    "any",
+    "any..."
+   ],
+   "doc": "Multiply with `mul`. Accepts two or more inputs.\n\n```\nmul 1 2 3\n```",
+   "url": "https://masterminds.github.io/sprig/math.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "mulf",
+   "signature": "mulf any any... → float64",
+   "params": [
+    "any",
+    "any..."
+   ],
+   "doc": "Multiply with `mulf`\n\nThis will return `6`:\n\n```\nmulf 1.5 2 2\n```",
+   "url": "https://masterminds.github.io/sprig/mathf.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "mustAppend",
+   "signature": "mustAppend any any → []any",
+   "params": [
+    "any",
+    "any"
+   ],
+   "doc": "Append a new item to an existing list, creating a new list.\n\n```\n$new = append $myList 6\n```\n\nThe above would set `$new` to `[1 2 3 4 5 6]`. `$myList` would remain unaltered.\n\n`append` panics if there is a problem while `mustAppend` returns an error to the\ntemplate engine if there is a problem.",
+   "url": "https://masterminds.github.io/sprig/lists.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "mustChunk",
+   "signature": "mustChunk int any → [][]any",
+   "params": [
+    "int",
+    "any"
+   ],
+   "origin": "sprig"
+  },
+  {
+   "name": "mustCompact",
+   "signature": "mustCompact any → []any",
+   "params": [
+    "any"
+   ],
+   "doc": "Accepts a list and removes entries with empty values.\n\n```\n$list := list 1 \"a\" \"foo\" \"\"\n$copy := compact $list\n```\n\n`compact` will return a new list with the empty (i.e., \"\") item removed.\n\n`compact` panics if there is a problem and `mustCompact` returns an error to the\ntemplate engine if there is a problem.",
+   "url": "https://masterminds.github.io/sprig/lists.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "mustDateModify",
+   "signature": "mustDateModify string time.Time → time.Time",
+   "params": [
+    "string",
+    "time.Time"
+   ],
+   "doc": "The `dateModify` takes a modification and a date and returns the timestamp.\n\nSubtract an hour and thirty minutes from the current time:\n\n```\nnow | date_modify \"-1.5h\"\n```\n\nIf the modification format is wrong `dateModify` will return the date unmodified. `mustDateModify` will return an error otherwise.",
+   "url": "https://masterminds.github.io/sprig/date.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "mustDeepCopy",
+   "signature": "mustDeepCopy any → any",
+   "params": [
+    "any"
+   ],
+   "doc": "The `deepCopy` and `mustDeepCopy` functions takes a value and makes a deep copy\nof the value. This includes dicts and other structures. `deepCopy` panics\nwhen there is a problem while `mustDeepCopy` returns an error to the template\nsystem when there is an error.\n\n```\ndict \"a\" 1 \"b\" 2 | deepCopy\n```",
+   "url": "https://masterminds.github.io/sprig/dicts.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "mustFirst",
+   "signature": "mustFirst any → any",
+   "params": [
+    "any"
+   ],
+   "doc": "To get the head item on a list, use `first`.\n\n`first $myList` returns `1`\n\n`first` panics if there is a problem while `mustFirst` returns an error to the\ntemplate engine if there is a problem.",
+   "url": "https://masterminds.github.io/sprig/lists.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "mustFromJson",
+   "signature": "mustFromJson string → any",
+   "params": [
+    "string"
+   ],
+   "doc": "`fromJson` decodes a JSON document into a structure. If the input cannot be decoded as JSON the function will return an empty string.\n`mustFromJson` will return an error in case the JSON is invalid.\n\n```\nfromJson \"{\\\"foo\\\": 55}\"\n```",
+   "url": "https://masterminds.github.io/sprig/defaults.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "mustHas",
+   "signature": "mustHas any any → bool",
+   "params": [
+    "any",
+    "any"
+   ],
+   "doc": "Test to see if a list has a particular element.\n\n```\nhas 4 $myList\n```\n\nThe above would return `true`, while `has \"hello\" $myList` would return false.\n\n`has` panics if there is a problem while `mustHas` returns an error to the\ntemplate engine if there is a problem.",
+   "url": "https://masterminds.github.io/sprig/lists.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "mustInitial",
+   "signature": "mustInitial any → []any",
+   "params": [
+    "any"
+   ],
+   "doc": "This compliments `last` by returning all _but_ the last element.\n`initial $myList` returns `[1 2 3 4]`.\n\n`initial` panics if there is a problem while `mustInitial` returns an error to the\ntemplate engine if there is a problem.",
+   "url": "https://masterminds.github.io/sprig/lists.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "mustLast",
+   "signature": "mustLast any → any",
+   "params": [
+    "any"
+   ],
+   "doc": "To get the last item on a list, use `last`:\n\n`last $myList` returns `5`. This is roughly analogous to reversing a list and\nthen calling `first`.",
+   "url": "https://masterminds.github.io/sprig/lists.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "mustMerge",
+   "signature": "mustMerge map[string]any map[string]any... → any",
+   "params": [
+    "map[string]any",
+    "map[string]any..."
+   ],
+   "doc": "Merge two or more dictionaries into one, giving precedence to the dest dictionary:\n\n```\n$newdict := merge $dest $source1 $source2\n```\n\nThis is a deep merge operation but not a deep copy operation. Nested objects that\nare merged are the same instance on both dicts. If you want a deep copy along\nwith the merge than use the `deepCopy` function along with merging. For example,\n\n```\ndeepCopy $source | merge $dest\n```\n\n`mustMerge` will return an error in case of unsuccessful merge.",
+   "url": "https://masterminds.github.io/sprig/dicts.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "mustMergeOverwrite",
+   "signature": "mustMergeOverwrite map[string]any map[string]any... → any",
+   "params": [
+    "map[string]any",
+    "map[string]any..."
+   ],
+   "doc": "Merge two or more dictionaries into one, giving precedence from **right to left**, effectively\noverwriting values in the dest dictionary:\n\nGiven:\n\n```\ndst:\n  default: default\n  overwrite: me\n  key: true\n\nsrc:\n  overwrite: overwritten\n  key: false\n```\n\nwill result in:\n\n```\nnewdict:\n  default: default\n  overwrite: overwritten\n  key: false\n```\n\n```\n$newdict := mergeOverwrite $dest $source1 $source2\n```\n\nThis is a deep merge operation but not a deep copy operation. Nested objects that\nare merged are the same instance on both dicts. If you want a deep copy along\nwith the merge than use the `deepCopy` function along with merging. For example,\n\n```\ndeepCopy $source | mergeOverwrite $dest\n```\n\n`mustMergeOverwrite` will return an error in case of unsuccessful merge.",
+   "url": "https://masterminds.github.io/sprig/dicts.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "mustPrepend",
+   "signature": "mustPrepend any any → []any",
+   "params": [
+    "any",
+    "any"
+   ],
+   "doc": "Push an element onto the front of a list, creating a new list.\n\n```\nprepend $myList 0\n```\n\nThe above would produce `[0 1 2 3 4 5]`. `$myList` would remain unaltered.\n\n`prepend` panics if there is a problem while `mustPrepend` returns an error to the\ntemplate engine if there is a problem.",
+   "url": "https://masterminds.github.io/sprig/lists.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "mustPush",
+   "signature": "mustPush any any → []any",
+   "params": [
+    "any",
+    "any"
+   ],
+   "origin": "sprig"
+  },
+  {
+   "name": "mustRegexFind",
+   "signature": "mustRegexFind string string → string",
+   "params": [
+    "string",
+    "string"
+   ],
+   "doc": "Return the first (left most) match of the regular expression in the input string\n\n```\nregexFind \"[a-zA-Z][1-9]\" \"abcd1234\"\n```\n\nThe above produces `d1`\n\n`regexFind` panics if there is a problem and `mustRegexFind` returns an error to the\ntemplate engine if there is a problem.",
+   "url": "https://masterminds.github.io/sprig/strings.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "mustRegexFindAll",
+   "signature": "mustRegexFindAll string string int → []string",
+   "params": [
+    "string",
+    "string",
+    "int"
+   ],
+   "doc": "Returns a slice of all matches of the regular expression in the input string.\nThe last parameter n determines the number of substrings to return, where -1 means return all matches\n\n```\nregexFindAll \"[2,4,6,8]\" \"123456789\" -1\n```\n\nThe above produces `[2 4 6 8]`\n\n`regexFindAll` panics if there is a problem and `mustRegexFindAll` returns an error to the\ntemplate engine if there is a problem.",
+   "url": "https://masterminds.github.io/sprig/strings.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "mustRegexMatch",
+   "signature": "mustRegexMatch string string → bool",
+   "params": [
+    "string",
+    "string"
+   ],
+   "doc": "Returns true if the input string contains any match of the regular expression.\n\n```\nregexMatch \"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\\\.[A-Za-z]{2,}$\" \"test@acme.com\"\n```\n\nThe above produces `true`\n\n`regexMatch` panics if there is a problem and `mustRegexMatch` returns an error to the\ntemplate engine if there is a problem.",
+   "url": "https://masterminds.github.io/sprig/strings.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "mustRegexReplaceAll",
+   "signature": "mustRegexReplaceAll string string string → string",
+   "params": [
+    "string",
+    "string",
+    "string"
+   ],
+   "doc": "Returns a copy of the input string, replacing matches of the Regexp with the replacement string replacement.\nInside string replacement, $ signs are interpreted as in Expand, so for instance $1 represents the text of the first submatch\n\n```\nregexReplaceAll \"a(x*)b\" \"-ab-axxb-\" \"${1}W\"\n```\n\nThe above produces `-W-xxW-`\n\n`regexReplaceAll` panics if there is a problem and `mustRegexReplaceAll` returns an error to the\ntemplate engine if there is a problem.",
+   "url": "https://masterminds.github.io/sprig/strings.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "mustRegexReplaceAllLiteral",
+   "signature": "mustRegexReplaceAllLiteral string string string → string",
+   "params": [
+    "string",
+    "string",
+    "string"
+   ],
+   "doc": "Returns a copy of the input string, replacing matches of the Regexp with the replacement string replacement\nThe replacement string is substituted directly, without using Expand\n\n```\nregexReplaceAllLiteral \"a(x*)b\" \"-ab-axxb-\" \"${1}\"\n```\n\nThe above produces `-${1}-${1}-`\n\n`regexReplaceAllLiteral` panics if there is a problem and `mustRegexReplaceAllLiteral` returns an error to the\ntemplate engine if there is a problem.",
+   "url": "https://masterminds.github.io/sprig/strings.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "mustRegexSplit",
+   "signature": "mustRegexSplit string string int → []string",
+   "params": [
+    "string",
+    "string",
+    "int"
+   ],
+   "doc": "Slices the input string into substrings separated by the expression and returns a slice of the substrings between those expression matches. The last parameter `n` determines the number of substrings to return, where `-1` means return all matches\n\n```\nregexSplit \"z+\" \"pizza\" -1\n```\n\nThe above produces `[pi a]`\n\n`regexSplit` panics if there is a problem and `mustRegexSplit` returns an error to the\ntemplate engine if there is a problem.",
+   "url": "https://masterminds.github.io/sprig/strings.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "mustRest",
+   "signature": "mustRest any → []any",
+   "params": [
+    "any"
+   ],
+   "doc": "To get the tail of the list (everything but the first item), use `rest`.\n\n`rest $myList` returns `[2 3 4 5]`\n\n`rest` panics if there is a problem while `mustRest` returns an error to the\ntemplate engine if there is a problem.",
+   "url": "https://masterminds.github.io/sprig/lists.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "mustReverse",
+   "signature": "mustReverse any → []any",
+   "params": [
+    "any"
+   ],
+   "doc": "Produce a new list with the reversed elements of the given list.\n\n```\nreverse $myList\n```\n\nThe above would generate the list `[5 4 3 2 1]`.\n\n`reverse` panics if there is a problem while `mustReverse` returns an error to the\ntemplate engine if there is a problem.",
+   "url": "https://masterminds.github.io/sprig/lists.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "mustSlice",
+   "signature": "mustSlice any any... → any",
+   "params": [
+    "any",
+    "any..."
+   ],
+   "doc": "To get partial elements of a list, use `slice list [n] [m]`. It is\nequivalent of `list[n:m]`.\n\n- `slice $myList` returns `[1 2 3 4 5]`. It is same as `myList[:]`.\n- `slice $myList 3` returns `[4 5]`. It is same as `myList[3:]`.\n- `slice $myList 1 3` returns `[2 3]`. It is same as `myList[1:3]`.\n- `slice $myList 0 3` returns `[1 2 3]`. It is same as `myList[:3]`.\n\n`slice` panics if there is a problem while `mustSlice` returns an error to the\ntemplate engine if there is a problem.",
+   "url": "https://masterminds.github.io/sprig/lists.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "mustToDate",
+   "signature": "mustToDate string string → time.Time",
+   "params": [
+    "string",
+    "string"
+   ],
+   "doc": "`toDate` converts a string to a date. The first argument is the date layout and\nthe second the date string. If the string can't be convert it returns the zero\nvalue.\n`mustToDate` will return an error in case the string cannot be converted.\n\nThis is useful when you want to convert a string date to another format\n(using pipe). The example below converts \"2017-12-31\" to \"31/12/2017\".\n\n```\ntoDate \"2006-01-02\" \"2017-12-31\" | date \"02/01/2006\"\n```",
+   "url": "https://masterminds.github.io/sprig/date.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "mustToJson",
+   "signature": "mustToJson any → string",
+   "params": [
+    "any"
+   ],
+   "doc": "The `toJson` function encodes an item into a JSON string. If the item cannot be converted to JSON the function will return an empty string.\n`mustToJson` will return an error in case the item cannot be encoded in JSON.\n\n```\ntoJson .Item\n```\n\nThe above returns JSON string representation of `.Item`.",
+   "url": "https://masterminds.github.io/sprig/defaults.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "mustToPrettyJson",
+   "signature": "mustToPrettyJson any → string",
+   "params": [
+    "any"
+   ],
+   "doc": "The `toPrettyJson` function encodes an item into a pretty (indented) JSON string.\n\n```\ntoPrettyJson .Item\n```\n\nThe above returns indented JSON string representation of `.Item`.",
+   "url": "https://masterminds.github.io/sprig/defaults.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "mustToRawJson",
+   "signature": "mustToRawJson any → string",
+   "params": [
+    "any"
+   ],
+   "doc": "The `toRawJson` function encodes an item into JSON string with HTML characters unescaped.\n\n```\ntoRawJson .Item\n```\n\nThe above returns unescaped JSON string representation of `.Item`.",
+   "url": "https://masterminds.github.io/sprig/defaults.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "mustUniq",
+   "signature": "mustUniq any → []any",
+   "params": [
+    "any"
+   ],
+   "doc": "Generate a list with all of the duplicates removed.\n\n```\nlist 1 1 1 2 | uniq\n```\n\nThe above would produce `[1 2]`\n\n`uniq` panics if there is a problem while `mustUniq` returns an error to the\ntemplate engine if there is a problem.",
+   "url": "https://masterminds.github.io/sprig/lists.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "mustWithout",
+   "signature": "mustWithout any any... → []any",
+   "params": [
+    "any",
+    "any..."
+   ],
+   "doc": "The `without` function filters items out of a list.\n\n```\nwithout $myList 3\n```\n\nThe above would produce `[1 2 4 5]`\n\nWithout can take more than one filter:\n\n```\nwithout $myList 1 3 5\n```\n\nThat would produce `[2 4]`\n\n`without` panics if there is a problem while `mustWithout` returns an error to the\ntemplate engine if there is a problem.",
+   "url": "https://masterminds.github.io/sprig/lists.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "must_date_modify",
+   "signature": "must_date_modify string time.Time → time.Time",
+   "params": [
+    "string",
+    "time.Time"
+   ],
+   "origin": "sprig"
+  },
+  {
+   "name": "nindent",
+   "signature": "nindent int string → string",
+   "params": [
+    "int",
+    "string"
+   ],
+   "doc": "The `nindent` function is the same as the indent function, but prepends a new\nline to the beginning of the string.\n\n```\nnindent 4 $lots_of_text\n```\n\nThe above will indent every line of text by 4 space characters and add a new\nline to the beginning.",
+   "url": "https://masterminds.github.io/sprig/strings.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "nospace",
+   "signature": "nospace string → string",
+   "params": [
+    "string"
+   ],
+   "doc": "Remove all whitespace from a string.\n\n```\nnospace \"hello w o r l d\"\n```\n\nThe above returns `helloworld`",
+   "url": "https://masterminds.github.io/sprig/strings.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "now",
+   "signature": "now → time.Time",
+   "doc": "The current date/time. Use this in conjunction with other date functions.",
+   "url": "https://masterminds.github.io/sprig/date.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "omit",
+   "signature": "omit map[string]any string... → map[string]any",
+   "params": [
+    "map[string]any",
+    "string..."
+   ],
+   "doc": "The `omit` function is similar to `pick`, except it returns a new `dict` with all\nthe keys that _do not_ match the given keys.\n\n```\n$new := omit $myDict \"name1\" \"name3\"\n```\n\nThe above returns `{name2: value2}`",
+   "url": "https://masterminds.github.io/sprig/dicts.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "onepassword",
+   "signature": "onepassword uuid [vault [account]]",
+   "params": [
+    "uuid",
+    "[vault",
+    "[account]]"
+   ],
+   "doc": "`onepassword` returns structured data from 1Password using the\n1Password CLI (`op`). *uuid* is passed to\n`op item get $UUID --format json` and the output from `op` is parsed as JSON.\nThe output from `op` is cached so calling `onepassword` multiple times with the\nsame *uuid* will only invoke `op` once. If the optional *vault* is supplied, it\nwill be passed along to the `op item get` call, which can significantly improve\nperformance. If the optional *account* is supplied, it will be passed along to\nthe `op item get` call, which will help it look in the right account, in case\nyou have multiple accounts (e.g., personal and work accounts).\n\nIf there is no valid session in the environment, by default you will be\ninteractively prompted to sign in.\n\nThe 1password CLI command can be set with the `onePassword.command` config\nvariable, and extra arguments can be specified with the `onePassword.args`\nconfig variable.\n\n**Example**\n\n```\n{{ (onepassword \"$UUID\").fields[1].value }}\n{{ (onepassword \"$UUID\" \"$VAULT_UUID\").fields[1].value }}\n{{ (onepassword \"$UUID\" \"$VAULT_UUID\" \"$ACCOUNT_NAME\").fields[1].value }}\n{{ (onepassword \"$UUID\" \"\" \"$ACCOUNT_NAME\").fields[1].value }}\n```\n\nA more robust way to get a password field would be something like:\n\n```\n{{ range (onepassword \"$UUID\").fields -}}\n{{   if and (eq .label \"password\") (eq .purpose \"PASSWORD\") -}}\n{{     .value -}}\n{{   end -}}\n{{ end }}\n```\n\n**Warning**\n\nWhen using 1Password secrets automation, the *account*\nparameter is not allowed.",
+   "url": "https://www.chezmoi.io/reference/templates/1password-functions/onepassword/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "onepasswordDetailsFields",
+   "signature": "onepasswordDetailsFields uuid [vault [account]]",
+   "params": [
+    "uuid",
+    "[vault",
+    "[account]]"
+   ],
+   "doc": "`onepasswordDetailsFields` returns structured data from 1Password using\nthe 1Password CLI (`op`). *uuid* is passed to `op get item $UUID`, the\noutput from `op` is parsed as JSON, and elements of `details.fields` are\nreturned as a map indexed by each field's `id` (if set) or `label` (if set and\n`id` is not present).\n\nIf there is no valid session in the environment, by default you will be\ninteractively prompted to sign in.\n\nThe output from `op` is cached so calling `onepasswordDetailsFields` multiple\ntimes with the same *uuid* will only invoke `op` once. If the optional\n*vault* is supplied, it will be passed along to the `op get` call, which\ncan significantly improve performance. If the optional *account* is\nsupplied, it will be passed along to the `op get` call, which will help it look\nin the right account, in case you have multiple accounts (e.g. personal and work\naccounts).\n\n**Example**\n\n```\n{{ (onepasswordDetailsFields \"$UUID\").password.value }}\n{{ (onepasswordDetailsFields \"$UUID\" \"$VAULT_UUID\").password.value }}\n{{ (onepasswordDetailsFields \"$UUID\" \"$VAULT_UUID\" \"$ACCOUNT_NAME\").password.value }}\n{{ (onepasswordDetailsFields \"$UUID\" \"\" \"$ACCOUNT_NAME\").password.value }}\n```\n\n**Example**\n\nGiven the output from `op`:\n\n```json\n{\n    \"uuid\": \"$UUID\",\n    \"details\": {\n        \"fields\": [\n            {\n                \"designation\": \"username\",\n                \"name\": \"username\",\n                \"type\": \"T\",\n                \"value\": \"exampleuser\"\n            },\n            {\n                \"designation\": \"password\",\n                \"name\": \"password\",\n                \"type\": \"P\",\n                \"value\": \"examplepassword\"\n            }\n        ]\n    }\n}\n```\n\nthe return value of `onepasswordDetailsFields` will be the map:\n\n```json\n{\n    \"username\": {\n        \"designation\": \"username\",\n        \"name\": \"username\",\n        \"type\": \"T\",\n        \"value\": \"exampleuser\"\n    },\n    \"password\": {\n        \"designation\": \"password\",\n        \"name\": \"password\",\n        \"type\": \"P\",\n        \"value\": \"examplepassword\"\n    }\n}\n```\n\n**Warning**\n\nWhen using 1Password secrets automation, the *account*\nparameter is not allowed.",
+   "url": "https://www.chezmoi.io/reference/templates/1password-functions/onepasswordDetailsFields/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "onepasswordDocument",
+   "signature": "onepasswordDocument uuid [vault [account]]",
+   "params": [
+    "uuid",
+    "[vault",
+    "[account]]"
+   ],
+   "doc": "`onepasswordDocument` returns a document from 1Password using the\n1Password CLI (`op`). *uuid* is passed to `op get document $UUID` and the\noutput from `op` is returned. The output from `op` is cached so calling\n`onepasswordDocument` multiple times with the same *uuid* will only invoke `op`\nonce. If the optional *vault* is supplied, it will be passed along to the `op\nget` call, which can significantly improve performance. If the optional\n*account* is supplied, it will be passed along to the `op get` call, which will\nhelp it look in the right account, in case you have multiple accounts (e.g.,\npersonal and work accounts).\n\nIf there is no valid session in the environment, by default you will be\ninteractively prompted to sign in.\n\n**Example**\n\n```\n{{- onepasswordDocument \"$UUID\" -}}\n{{- onepasswordDocument \"$UUID\" \"$VAULT_UUID\" -}}\n{{- onepasswordDocument \"$UUID\" \"$VAULT_UUID\" \"$ACCOUNT_NAME\" -}}\n{{- onepasswordDocument \"$UUID\" \"\" \"$ACCOUNT_NAME\" -}}\n```\n\n**Warning**\n\nWhen using 1Password Connect, `onepasswordDocument` is not\navailable.\n\n**Warning**\n\nWhen using 1Password Service Accounts, the *account* parameter\nis not allowed.",
+   "url": "https://www.chezmoi.io/reference/templates/1password-functions/onepasswordDocument/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "onepasswordItemFields",
+   "signature": "onepasswordItemFields uuid [vault [account]]",
+   "params": [
+    "uuid",
+    "[vault",
+    "[account]]"
+   ],
+   "doc": "`onepasswordItemFields` returns structured data from 1Password using the\n1Password CLI (`op`). *uuid* is passed to `op item get $UUID --format\njson`, the output from `op` is parsed as JSON, and each element of\n`details.sections` are iterated over and any `fields` are returned as a map\nindexed by each field's `n`.\n\nIf there is no valid session in the environment, by default you will be\ninteractively prompted to sign in.\n\n**Example**\n\nThe result of\n\n```\n{{ (onepasswordItemFields \"abcdefghijklmnopqrstuvwxyz\").exampleLabel.value }}\n```\n\nis equivalent to calling\n\n```console\n$ op item get abcdefghijklmnopqrstuvwxyz --fields label=exampleLabel\n```\n\nor\n\n```console\n$ op item get abcdefghijklmnopqrstuvwxyz --fields exampleLabel\n```\n\n**Example**\n\nGiven the output from `op`:\n\n```json\n{\n    \"id\": \"$UUID\",\n    \"title\": \"$TITLE\",\n    \"version\": 1,\n    \"vault\": {\n        \"id\": \"$vaultUUID\"\n    },\n    \"category\": \"LOGIN\",\n    \"last_edited_by\": \"userUUID\",\n    \"created_at\": \"2022-01-12T16:29:26Z\",\n    \"updated_at\": \"2022-01-12T16:29:26Z\",\n    \"sections\": [\n        {\n            \"id\": \"$sectionID\",\n            \"label\": \"Related Items\"\n        }\n    ],\n    \"fields\": [\n        {\n            \"id\": \"nerlnqbfzdm5q5g6ydsgdqgdw4\",\n            \"type\": \"STRING\",\n            \"label\": \"exampleLabel\",\n            \"value\": \"exampleValue\"\n        }\n    ],\n}\n```\n\nthe return value of `onepasswordItemFields` will be the map:\n\n```json\n{\n    \"exampleLabel\": {\n        \"id\": \"string\",\n        \"type\": \"D4328E0846D2461E8E455D7A07B93397\",\n        \"label\": \"exampleLabel\",\n        \"value\": \"exampleValue\"\n    }\n}\n```\n\n**Warning**\n\nWhen using 1Password secrets automation, the *account*\nparameter is not allowed.",
+   "url": "https://www.chezmoi.io/reference/templates/1password-functions/onepasswordItemFields/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "onepasswordRead",
+   "signature": "onepasswordRead url [account]",
+   "params": [
+    "url",
+    "[account]"
+   ],
+   "doc": "`onepasswordRead` returns data from 1Password using the 1Password\nCLI (`op`). *url* is passed to the `op read --no-newline` command. If\n*account* is specified, the extra arguments `--account $ACCOUNT` are passed to\n`op`.\n\nIf there is no valid session in the environment, by default you will be\ninteractively prompted to sign in.\n\n**Example**\n\nThe result of\n\n```\n{{ onepasswordRead \"op://vault/item/field\" }}\n```\n\nis equivalent to calling\n\n```console\n$ op read --no-newline op://vault/item/field\n```\n\n**Warning**\n\nWhen using 1Password secrets automation, the *account*\nparameter is not allowed.",
+   "url": "https://www.chezmoi.io/reference/templates/1password-functions/onepasswordRead/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "osBase",
+   "signature": "osBase string → string",
+   "params": [
+    "string"
+   ],
+   "doc": "Return the last element of a filepath.\n\n```\nosBase \"/foo/bar/baz\"\nosBase \"C:\\\\foo\\\\bar\\\\baz\"\n```\n\nThe above prints \"baz\" on Linux and Windows, respectively.",
+   "url": "https://masterminds.github.io/sprig/paths.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "osClean",
+   "signature": "osClean string → string",
+   "params": [
+    "string"
+   ],
+   "doc": "Clean up a path.\n\n```\nosClean \"/foo/bar/../baz\"\nosClean \"C:\\\\foo\\\\bar\\\\..\\\\baz\"\n```\n\nThe above resolves the `..` and returns `foo/baz` on Linux and `C:\\\\foo\\\\baz` on Windows.",
+   "url": "https://masterminds.github.io/sprig/paths.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "osDir",
+   "signature": "osDir string → string",
+   "params": [
+    "string"
+   ],
+   "doc": "Return the directory, stripping the last part of the path. So `osDir \"/foo/bar/baz\"`\nreturns `/foo/bar` on Linux, and `osDir \"C:\\\\foo\\\\bar\\\\baz\"`\nreturns `C:\\\\foo\\\\bar` on Windows.",
+   "url": "https://masterminds.github.io/sprig/paths.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "osExt",
+   "signature": "osExt string → string",
+   "params": [
+    "string"
+   ],
+   "doc": "Return the file extension.\n\n```\nosExt \"/foo.bar\"\nosExt \"C:\\\\foo.bar\"\n```\n\nThe above returns `.bar` on Linux and Windows, respectively.",
+   "url": "https://masterminds.github.io/sprig/paths.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "osIsAbs",
+   "signature": "osIsAbs string → bool",
+   "params": [
+    "string"
+   ],
+   "doc": "To check whether a file path is absolute, use `osIsAbs`.",
+   "url": "https://masterminds.github.io/sprig/paths.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "output",
+   "signature": "output name [arg...]",
+   "params": [
+    "name",
+    "[arg...]"
+   ],
+   "doc": "`output` returns the output of executing the command *name* with *arg*s. If\nexecuting the command returns an error then template execution exits with an\nerror. The execution occurs every time that the template is executed. It is the\nuser's responsibility to ensure that executing the command is both idempotent\nand fast.\n\n**Example**\n\n```\ncurrent-context: {{ output \"kubectl\" \"config\" \"current-context\" | trim }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/functions/output/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "outputList",
+   "signature": "outputList name [argList]",
+   "params": [
+    "name",
+    "[argList]"
+   ],
+   "doc": "`outputList` returns the output of executing the command *name* with the\n*argList*. If executing the command returns an error then template execution\nexits with an error. The execution occurs every time that the template is\nexecuted. It is the user's responsibility to ensure that executing the command\nis both idempotent and fast.\n\nThis differs from `output` in that it allows for the *argsList* to be\ncreated programmatically.\n\n**Example**\n\n```\n{{- $args := (list \"config\" \"current-context\")  }}\ncurrent-context: {{ outputList \"kubectl\" $args | trim }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/functions/outputList/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "parseJsonc",
+   "signature": "parseJsonc jsonctext",
+   "params": [
+    "jsonctext"
+   ],
+   "doc": "`parseJsonc` parses *jsonctext* as JSONC using\n`github.com/tailscale/hujson` and returns the parsed value than can\nmodified with `patchJsonc`.",
+   "url": "https://www.chezmoi.io/reference/templates/jsonc-functions/parseJsonc/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "pass",
+   "signature": "pass pass-name",
+   "params": [
+    "pass-name"
+   ],
+   "doc": "`pass` returns passwords stored in pass using the pass CLI (`pass`).\n*pass-name* is passed to `pass show $PASS_NAME` and the first line of the output\nof `pass` is returned with the trailing newline stripped. The output from `pass`\nis cached so calling `pass` multiple times with the same *pass-name* will only\ninvoke `pass` once.\n\n**Example**\n\n```\n{{ pass \"$PASS_NAME\" }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/pass-functions/pass/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "passFields",
+   "signature": "passFields pass-name",
+   "params": [
+    "pass-name"
+   ],
+   "doc": "`passFields` returns structured data stored in pass using the pass CLI\n(`pass`). *pass-name* is passed to `pass show $PASS_NAME` and the output is\nparsed as colon-separated key-value pairs, one per line. The return value is\na map of keys to values.\n\n**Example**\n\nGiven the output from `pass`:\n\n```\nGitHub\nlogin: username\npassword: secret\n```\n\nthe return value will be the map:\n\n```json\n{\n    \"login\": \"username\",\n    \"password\": \"secret\"\n}\n```\n\n**Example**\n\n```\n{{ (passFields \"GitHub\").password }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/pass-functions/passFields/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "passRaw",
+   "signature": "passRaw pass-name",
+   "params": [
+    "pass-name"
+   ],
+   "doc": "`passRaw` returns passwords stored in pass using the pass CLI (`pass`).\n*pass-name* is passed to `pass show $PASS_NAME` and the output is returned. The\noutput from `pass` is cached so calling `passRaw` multiple times with the same\n*pass-name* will only invoke `pass` once.",
+   "url": "https://www.chezmoi.io/reference/templates/pass-functions/passRaw/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "passhole",
+   "signature": "passhole path field",
+   "params": [
+    "path",
+    "field"
+   ],
+   "doc": "`passhole` returns the *field* of *path* from a KeePass database\nusing passhole's `ph` command.\n\n**Example**\n\n```\n{{ passhole \"example.com\" \"password\" }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/passhole-functions/passhole/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "patchJsonc",
+   "signature": "patchJsonc patch jsonc",
+   "params": [
+    "patch",
+    "jsonc"
+   ],
+   "doc": "`patchJsonc` patches a JSONC value returned from `parseJsonc` with\n*patch* and returns the new JSONC value. *patch* is a JSON patch as defined by\nRFC 6902.",
+   "url": "https://www.chezmoi.io/reference/templates/jsonc-functions/patchJsonc/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "pick",
+   "signature": "pick map[string]any string... → map[string]any",
+   "params": [
+    "map[string]any",
+    "string..."
+   ],
+   "doc": "The `pick` function selects just the given keys out of a dictionary, creating a\nnew `dict`.\n\n```\n$new := pick $myDict \"name1\" \"name2\"\n```\n\nThe above returns `{name1: value1, name2: value2}`",
+   "url": "https://masterminds.github.io/sprig/dicts.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "pluck",
+   "signature": "pluck string map[string]any... → []any",
+   "params": [
+    "string",
+    "map[string]any..."
+   ],
+   "doc": "The `pluck` function makes it possible to give one key and multiple maps, and\nget a list of all of the matches:\n\n```\npluck \"name1\" $myDict $myOtherDict\n```\n\nThe above will return a `list` containing every found value (`[value1 otherValue1]`).\n\nIf the give key is _not found_ in a map, that map will not have an item in the\nlist (and the length of the returned list will be less than the number of dicts\nin the call to `pluck`.\n\nIf the key is _found_ but the value is an empty value, that value will be\ninserted.\n\nA common idiom in Sprig templates is to uses `pluck... | first` to get the first\nmatching key out of a collection of dictionaries.",
+   "url": "https://masterminds.github.io/sprig/dicts.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "plural",
+   "signature": "plural string string int → string",
+   "params": [
+    "string",
+    "string",
+    "int"
+   ],
+   "doc": "Pluralize a string.\n\n```\nlen $fish | plural \"one anchovy\" \"many anchovies\"\n```\n\nIn the above, if the length of the string is 1, the first argument will be\nprinted (`one anchovy`). Otherwise, the second argument will be printed\n(`many anchovies`).\n\nThe arguments are:\n\n- singular string\n- plural string\n- length integer\n\nNOTE: Sprig does not currently support languages with more complex pluralization\nrules. And `0` is considered a plural because the English language treats it\nas such (`zero anchovies`). The Sprig developers are working on a solution for\nbetter internationalization.",
+   "url": "https://masterminds.github.io/sprig/strings.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "prepend",
+   "signature": "prepend any any → []any",
+   "params": [
+    "any",
+    "any"
+   ],
+   "doc": "Push an element onto the front of a list, creating a new list.\n\n```\nprepend $myList 0\n```\n\nThe above would produce `[0 1 2 3 4 5]`. `$myList` would remain unaltered.\n\n`prepend` panics if there is a problem while `mustPrepend` returns an error to the\ntemplate engine if there is a problem.",
+   "url": "https://masterminds.github.io/sprig/lists.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "promptBool",
+   "signature": "promptBool prompt [default]",
+   "params": [
+    "prompt",
+    "[default]"
+   ],
+   "doc": "`promptBool` prompts the user with *prompt* and returns the user's response\ninterpreted as a boolean. If *default* is passed and the user's response is\nempty then it returns *default*. The user's response is interpreted as follows\n(case insensitive):\n\n| Response                | Result  |\n| ----------------------- | ------- |\n| 1, on, t, true, y, yes  | `true`  |\n| 0, off, f, false, n, no | `false` |",
+   "url": "https://www.chezmoi.io/reference/templates/init-functions/promptBool/",
+   "origin": "chezmoi",
+   "init": true
+  },
+  {
+   "name": "promptBoolOnce",
+   "signature": "promptBoolOnce map path prompt [default]",
+   "params": [
+    "map",
+    "path",
+    "prompt",
+    "[default]"
+   ],
+   "doc": "`promptBoolOnce` returns the value of *map* at *path* if it exists and is a\nboolean value, otherwise it prompts the user for a boolean value with *prompt*\nand an optional *default* using `promptBool`.\n\n**Example**\n\n```\n{{ $hasGUI := promptBoolOnce . \"hasGUI\" \"Does this machine have a GUI\" }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/init-functions/promptBoolOnce/",
+   "origin": "chezmoi",
+   "init": true
+  },
+  {
+   "name": "promptChoice",
+   "signature": "promptChoice prompt choices [default]",
+   "params": [
+    "prompt",
+    "choices",
+    "[default]"
+   ],
+   "doc": "`promptChoice` prompts the user with *prompt* and *choices* and returns the user's response. *choices* must be a list of strings. If *default* is passed and the user's response is empty then it returns *default*.\n\n**Example**\n\n```\n{{- $choices := list \"desktop\" \"server\" -}}\n{{- $hosttype := promptChoice \"What type of host are you on\" $choices -}}\n[data]\n    hosttype = {{- $hosttype | quote -}}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/init-functions/promptChoice/",
+   "origin": "chezmoi",
+   "init": true
+  },
+  {
+   "name": "promptChoiceOnce",
+   "signature": "promptChoiceOnce map path prompt choices [default]",
+   "params": [
+    "map",
+    "path",
+    "prompt",
+    "choices",
+    "[default]"
+   ],
+   "doc": "`promptChoiceOnce` returns the value of *map* at *path* if it exists and is a\nstring, otherwise it prompts the user for one of *choices* with *prompt* and an\noptional *default* using `promptChoice`.\n\n**Example**\n\n```\n{{- $choices := list \"desktop\" \"laptop\" \"server\" \"termux\" -}}\n{{- $hosttype := promptChoiceOnce . \"hosttype\" \"What type of host are you on\" $choices -}}\n[data]\n    hosttype = {{- $hosttype | quote -}}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/init-functions/promptChoiceOnce/",
+   "origin": "chezmoi",
+   "init": true
+  },
+  {
+   "name": "promptInt",
+   "signature": "promptInt prompt [default]",
+   "params": [
+    "prompt",
+    "[default]"
+   ],
+   "doc": "`promptInt` prompts the user with *prompt* and returns the user's response\ninterpreted as an integer. If *default* is passed and the user's response is\nempty then it returns *default*.",
+   "url": "https://www.chezmoi.io/reference/templates/init-functions/promptInt/",
+   "origin": "chezmoi",
+   "init": true
+  },
+  {
+   "name": "promptIntOnce",
+   "signature": "promptIntOnce map path prompt [default]",
+   "params": [
+    "map",
+    "path",
+    "prompt",
+    "[default]"
+   ],
+   "doc": "`promptIntOnce` returns the value of *map* at *path* if it exists and is an\ninteger value, otherwise it prompts the user for a integer value with *prompt*\nand an optional *default* using `promptInt`.\n\n**Example**\n\n```\n{{ $monitors := promptIntOnce . \"monitors\" \"How many monitors does this machine have\" }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/init-functions/promptIntOnce/",
+   "origin": "chezmoi",
+   "init": true
+  },
+  {
+   "name": "promptMultichoice",
+   "signature": "promptMultichoice prompt choices [default]",
+   "params": [
+    "prompt",
+    "choices",
+    "[default]"
+   ],
+   "doc": "`promptMultichoice` prompts the user with *prompt* and *choices* and returns the\nuser's response. *choices* must be a list of strings. If a *default* list is\npassed and the user's response is empty then it returns *default*.\n\n**Example**\n\n```\n{{- $choices := list \"chocolate\" \"strawberry\" \"vanilla\" \"pistachio\" -}}\n{{- $icecream := promptMultichoice \"What type of ice cream do you like\"\n    $choices (list \"pistachio\" \"chocolate\")\n-}}\n[data]\n    icecream = {{- $icecream | toToml -}}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/init-functions/promptMultichoice/",
+   "origin": "chezmoi",
+   "init": true
+  },
+  {
+   "name": "promptMultichoiceOnce",
+   "signature": "promptMultichoiceOnce map path prompt choices [default]",
+   "params": [
+    "map",
+    "path",
+    "prompt",
+    "choices",
+    "[default]"
+   ],
+   "doc": "`promptMultichoiceOnce` returns the value of *map* at *path* if it exists and is\na string, otherwise it prompts the user for one of *choices* with *prompt* and\nan optional list *default* using `promptMultichoice`.\n\n**Example**\n\n```\n{{- $choices := list \"chocolate\" \"strawberry\" \"vanilla\" \"pistachio\" -}}\n{{- $icecream := promptMultichoiceOnce\n    . \"icecream\"\n    \"What type of ice cream do you like\"\n    $choices\n    (list \"pistachio\" \"chocolate\")\n-}}\n[data]\n    icecream = {{- $icecream | toToml -}}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/init-functions/promptMultichoiceOnce/",
+   "origin": "chezmoi",
+   "init": true
+  },
+  {
+   "name": "promptString",
+   "signature": "promptString prompt [default]",
+   "params": [
+    "prompt",
+    "[default]"
+   ],
+   "doc": "`promptString` prompts the user with *prompt* and returns the user's response\nwith all leading and trailing spaces stripped. If *default* is passed and the\nuser's response is empty then it returns *default*.\n\n**Example**\n\n```\n{{ $email := promptString \"email\" -}}\n[data]\n    email = {{ $email | quote }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/init-functions/promptString/",
+   "origin": "chezmoi",
+   "init": true
+  },
+  {
+   "name": "promptStringOnce",
+   "signature": "promptStringOnce map path prompt [default]",
+   "params": [
+    "map",
+    "path",
+    "prompt",
+    "[default]"
+   ],
+   "doc": "`promptStringOnce` returns the value of *map* at *path* if it exists and is a\nstring value, otherwise it prompts the user for a string value with *prompt* and\nan optional *default* using `promptString`.\n\n**Example**\n\n```\n{{ $email := promptStringOnce . \"email\" \"What is your email address\" }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/init-functions/promptStringOnce/",
+   "origin": "chezmoi",
+   "init": true
+  },
+  {
+   "name": "protonPass",
+   "signature": "protonPass uri",
+   "params": [
+    "uri"
+   ],
+   "doc": "`protonPass` returns the item associated with *uri* from Proton\nPass using the Proton Pass CLI.\n\n**Example**\n\n```\n{{ protonPass \"pass://$SHARE_ID/$ITEM_ID/$FIELD\" }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/protonpass-functions/protonPass/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "protonPassAttachment",
+   "signature": "protonPassAttachment share-id item-id attachment-id",
+   "params": [
+    "share-id",
+    "item-id",
+    "attachment-id"
+   ],
+   "doc": "`protonPassAttachment` returns the content of the given attachment from Proton\nPass using the Proton Pass CLI. The output of\n`pass-cli` is cached so calling `protonPassAttachment` multiple times with the\nsame *share-id*, *item-id*, and *attachment-id* will only invoke `pass-cli`\nonce.\n\n**Example**\n\n```\n{{ protonPassAttachment \"$SHARE_ID\" \"$ITEM_ID\" \"$ATTACHMENT_ID\" }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/protonpass-functions/protonPassAttachment/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "protonPassJSON",
+   "signature": "protonPassJSON uri",
+   "params": [
+    "uri"
+   ],
+   "doc": "`protonPassJSON` returns the structured data associated with *uri* from Proton\nPass using the Proton Pass CLI.\n\n**Example**\n\n```\n{{ (protonPassJSON \"pass://$SHARE_ID/$ITEM_ID\").item.content.content.key.password }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/protonpass-functions/protonPassJSON/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "pruneEmptyDicts",
+   "signature": "pruneEmptyDicts dict",
+   "params": [
+    "dict"
+   ],
+   "doc": "`pruneEmptyDicts` modifies *dict* to remove nested empty dicts. Properties are\npruned from the bottom up, so any nested dicts that themselves only contain\nempty dicts are pruned.\n\n**Example**\n\n```\n{{ dict \"key\" \"value\" \"inner\" (dict) | pruneEmptyDicts | toJson }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/functions/pruneEmptyDicts/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "push",
+   "signature": "push any any → []any",
+   "params": [
+    "any",
+    "any"
+   ],
+   "origin": "sprig"
+  },
+  {
+   "name": "quote",
+   "signature": "quote any... → string",
+   "params": [
+    "any..."
+   ],
+   "doc": "These functions wrap a string in double quotes (`quote`) or single quotes\n(`squote`).",
+   "url": "https://masterminds.github.io/sprig/strings.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "quoteList",
+   "signature": "quoteList list",
+   "params": [
+    "list"
+   ],
+   "doc": "`quoteList` returns a list where each element is the corresponding element in\n*list* quoted.\n\n**Example**\n\n```\n{{ $args := list \"alpha\" \"beta\" \"gamma\" }}\ncommand {{ $args | quoteList | join \" \" }}\n```\n\n```\n[section]\n    array = [{{- $list | quoteList | join \", \" -}}]\n```",
+   "url": "https://www.chezmoi.io/reference/templates/functions/quoteList/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "randAlpha",
+   "signature": "randAlpha int → string",
+   "params": [
+    "int"
+   ],
+   "doc": "These four functions generate cryptographically secure (uses ```crypto/rand```)\nrandom strings, but with different base character sets:\n\n- `randAlphaNum` uses `0-9a-zA-Z`\n- `randAlpha` uses `a-zA-Z`\n- `randNumeric` uses `0-9`\n- `randAscii` uses all printable ASCII characters\n\nEach of them takes one parameter: the integer length of the string.\n\n```\nrandNumeric 3\n```\n\nThe above will produce a random string with three digits.",
+   "url": "https://masterminds.github.io/sprig/strings.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "randAlphaNum",
+   "signature": "randAlphaNum int → string",
+   "params": [
+    "int"
+   ],
+   "doc": "These four functions generate cryptographically secure (uses ```crypto/rand```)\nrandom strings, but with different base character sets:\n\n- `randAlphaNum` uses `0-9a-zA-Z`\n- `randAlpha` uses `a-zA-Z`\n- `randNumeric` uses `0-9`\n- `randAscii` uses all printable ASCII characters\n\nEach of them takes one parameter: the integer length of the string.\n\n```\nrandNumeric 3\n```\n\nThe above will produce a random string with three digits.",
+   "url": "https://masterminds.github.io/sprig/strings.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "randAscii",
+   "signature": "randAscii int → string",
+   "params": [
+    "int"
+   ],
+   "origin": "sprig"
+  },
+  {
+   "name": "randBytes",
+   "signature": "randBytes int → string",
+   "params": [
+    "int"
+   ],
+   "doc": "The `randBytes` function accepts a count `N` and generates a cryptographically\nsecure (uses ```crypto/rand```) random sequence of `N` bytes. The sequence is\nreturned as a base64 encoded string.\n\n```\nrandBytes 24\n```",
+   "url": "https://masterminds.github.io/sprig/crypto.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "randInt",
+   "signature": "randInt int int → int",
+   "params": [
+    "int",
+    "int"
+   ],
+   "doc": "Returns a random integer value from min (inclusive) to max (exclusive).\n\n```\nrandInt 12 30\n```\n\nThe above will produce a random number in the range [12,30].",
+   "url": "https://masterminds.github.io/sprig/math.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "randNumeric",
+   "signature": "randNumeric int → string",
+   "params": [
+    "int"
+   ],
+   "doc": "These four functions generate cryptographically secure (uses ```crypto/rand```)\nrandom strings, but with different base character sets:\n\n- `randAlphaNum` uses `0-9a-zA-Z`\n- `randAlpha` uses `a-zA-Z`\n- `randNumeric` uses `0-9`\n- `randAscii` uses all printable ASCII characters\n\nEach of them takes one parameter: the integer length of the string.\n\n```\nrandNumeric 3\n```\n\nThe above will produce a random string with three digits.",
+   "url": "https://masterminds.github.io/sprig/strings.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "rbw",
+   "signature": "rbw name [arg...]",
+   "params": [
+    "name",
+    "[arg...]"
+   ],
+   "doc": "`rbw` returns structured data retrieved from Bitwarden using\n`rbw`. *name* is passed to `rbw get --raw`, along with any extra *arg*s,\nand the output is parsed as JSON.\n\nThe output from `rbw get --raw` is cached so calling `rbw` multiple times with\nthe same arguments will only invoke `rbw` once.\n\n**Example**\n\n```\nusername = {{ (rbw \"test-entry\").data.username }}\npassword = {{ (rbw \"test-entry\" \"--folder\" \"my-folder\").data.password }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/bitwarden-functions/rbw/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "rbwFields",
+   "signature": "rbwFields name [arg...]",
+   "params": [
+    "name",
+    "[arg...]"
+   ],
+   "doc": "`rbw` returns structured data retrieved from Bitwarden using\n`rbw`. *name* is passed to `rbw get --raw`, along with any extra *arg*s,\nthe output is parsed as JSON, and the elements of `fields` are returned as\na dict indexed by each field's `name`.\n\nThe output from `rbw get --raw` is cached so calling `rbwFields` multiple times with\nthe same arguments will only invoke `rbwFields` once.\n\n**Example**\n\n```\n{{ (rbwFields \"item\").name.value }}\n{{ (rbwFields \"item\" \"--folder\" \"my-folder\").name.value }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/bitwarden-functions/rbwFields/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "regexFind",
+   "signature": "regexFind string string → string",
+   "params": [
+    "string",
+    "string"
+   ],
+   "doc": "Return the first (left most) match of the regular expression in the input string\n\n```\nregexFind \"[a-zA-Z][1-9]\" \"abcd1234\"\n```\n\nThe above produces `d1`\n\n`regexFind` panics if there is a problem and `mustRegexFind` returns an error to the\ntemplate engine if there is a problem.",
+   "url": "https://masterminds.github.io/sprig/strings.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "regexFindAll",
+   "signature": "regexFindAll string string int → []string",
+   "params": [
+    "string",
+    "string",
+    "int"
+   ],
+   "doc": "Returns a slice of all matches of the regular expression in the input string.\nThe last parameter n determines the number of substrings to return, where -1 means return all matches\n\n```\nregexFindAll \"[2,4,6,8]\" \"123456789\" -1\n```\n\nThe above produces `[2 4 6 8]`\n\n`regexFindAll` panics if there is a problem and `mustRegexFindAll` returns an error to the\ntemplate engine if there is a problem.",
+   "url": "https://masterminds.github.io/sprig/strings.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "regexMatch",
+   "signature": "regexMatch string string → bool",
+   "params": [
+    "string",
+    "string"
+   ],
+   "doc": "Returns true if the input string contains any match of the regular expression.\n\n```\nregexMatch \"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\\\.[A-Za-z]{2,}$\" \"test@acme.com\"\n```\n\nThe above produces `true`\n\n`regexMatch` panics if there is a problem and `mustRegexMatch` returns an error to the\ntemplate engine if there is a problem.",
+   "url": "https://masterminds.github.io/sprig/strings.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "regexQuoteMeta",
+   "signature": "regexQuoteMeta string → string",
+   "params": [
+    "string"
+   ],
+   "doc": "Returns a string that escapes all regular expression metacharacters inside the argument text;\nthe returned string is a regular expression matching the literal text.\n\n```\nregexQuoteMeta \"1.2.3\"\n```\n\nThe above produces `1\\.2\\.3`",
+   "url": "https://masterminds.github.io/sprig/strings.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "regexReplaceAll",
+   "signature": "regexReplaceAll string string string → string",
+   "params": [
+    "string",
+    "string",
+    "string"
+   ],
+   "doc": "Returns a copy of the input string, replacing matches of the Regexp with the replacement string replacement.\nInside string replacement, $ signs are interpreted as in Expand, so for instance $1 represents the text of the first submatch\n\n```\nregexReplaceAll \"a(x*)b\" \"-ab-axxb-\" \"${1}W\"\n```\n\nThe above produces `-W-xxW-`\n\n`regexReplaceAll` panics if there is a problem and `mustRegexReplaceAll` returns an error to the\ntemplate engine if there is a problem.",
+   "url": "https://masterminds.github.io/sprig/strings.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "regexReplaceAllLiteral",
+   "signature": "regexReplaceAllLiteral string string string → string",
+   "params": [
+    "string",
+    "string",
+    "string"
+   ],
+   "doc": "Returns a copy of the input string, replacing matches of the Regexp with the replacement string replacement\nThe replacement string is substituted directly, without using Expand\n\n```\nregexReplaceAllLiteral \"a(x*)b\" \"-ab-axxb-\" \"${1}\"\n```\n\nThe above produces `-${1}-${1}-`\n\n`regexReplaceAllLiteral` panics if there is a problem and `mustRegexReplaceAllLiteral` returns an error to the\ntemplate engine if there is a problem.",
+   "url": "https://masterminds.github.io/sprig/strings.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "regexSplit",
+   "signature": "regexSplit string string int → []string",
+   "params": [
+    "string",
+    "string",
+    "int"
+   ],
+   "doc": "Slices the input string into substrings separated by the expression and returns a slice of the substrings between those expression matches. The last parameter `n` determines the number of substrings to return, where `-1` means return all matches\n\n```\nregexSplit \"z+\" \"pizza\" -1\n```\n\nThe above produces `[pi a]`\n\n`regexSplit` panics if there is a problem and `mustRegexSplit` returns an error to the\ntemplate engine if there is a problem.",
+   "url": "https://masterminds.github.io/sprig/strings.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "removeValueAtPathJsonc",
+   "signature": "removeValueAtPathJsonc path jsonc",
+   "params": [
+    "path",
+    "jsonc"
+   ],
+   "doc": "`removeValueAtPathJsonc` removes the value at *path* to *jsonc* and returns the\nnew JSONC value. The `remove` operation is defined in RFC 6902.",
+   "url": "https://www.chezmoi.io/reference/templates/jsonc-functions/removeValueAtPathJsonc/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "repeat",
+   "signature": "repeat int string → string",
+   "params": [
+    "int",
+    "string"
+   ],
+   "doc": "Repeat a string multiple times:\n\n```\nrepeat 3 \"hello\"\n```\n\nThe above returns `hellohellohello`",
+   "url": "https://masterminds.github.io/sprig/strings.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "replace",
+   "signature": "replace string string string → string",
+   "params": [
+    "string",
+    "string",
+    "string"
+   ],
+   "doc": "Perform simple string replacement.\n\nIt takes three arguments:\n\n- string to replace\n- string to replace with\n- source string\n\n```\n\"I Am Henry VIII\" | replace \" \" \"-\"\n```\n\nThe above will produce `I-Am-Henry-VIII`",
+   "url": "https://masterminds.github.io/sprig/strings.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "replaceAllRegex",
+   "signature": "replaceAllRegex expr repl text",
+   "params": [
+    "expr",
+    "repl",
+    "text"
+   ],
+   "doc": "`replaceAllRegex` returns *text* with all substrings matching the regular\nexpression *expr* replaced with *repl*. It is an alternative to sprig's\n`regexpReplaceAll` function with a different argument order that\nsupports pipelining.\n\n**Example**\n\n```\n{{ \"foo subject string\" | replaceAllRegex \"foo\" \"bar\" }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/functions/replaceAllRegex/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "replaceValueAtPathJsonc",
+   "signature": "replaceValueAtPathJsonc path value jsonc",
+   "params": [
+    "path",
+    "value",
+    "jsonc"
+   ],
+   "doc": "`replaceValueAtPathJsonc` replaces the value at *path* to *jsonc* with *value*\nand returns the new JSONC value. The `replace` operation is defined in RFC\n6902.",
+   "url": "https://www.chezmoi.io/reference/templates/jsonc-functions/replaceValueAtPathJsonc/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "rest",
+   "signature": "rest any → []any",
+   "params": [
+    "any"
+   ],
+   "doc": "To get the tail of the list (everything but the first item), use `rest`.\n\n`rest $myList` returns `[2 3 4 5]`\n\n`rest` panics if there is a problem while `mustRest` returns an error to the\ntemplate engine if there is a problem.",
+   "url": "https://masterminds.github.io/sprig/lists.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "reverse",
+   "signature": "reverse any → []any",
+   "params": [
+    "any"
+   ],
+   "doc": "Produce a new list with the reversed elements of the given list.\n\n```\nreverse $myList\n```\n\nThe above would generate the list `[5 4 3 2 1]`.\n\n`reverse` panics if there is a problem while `mustReverse` returns an error to the\ntemplate engine if there is a problem.",
+   "url": "https://masterminds.github.io/sprig/lists.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "round",
+   "signature": "round any int float64... → float64",
+   "params": [
+    "any",
+    "int",
+    "float64..."
+   ],
+   "doc": "Returns a float value with the remainder rounded to the given number to digits after the decimal point.\n\n`round 123.555555 3` will return `123.556`",
+   "url": "https://masterminds.github.io/sprig/math.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "secret",
+   "signature": "secret [arg...]",
+   "params": [
+    "[arg...]"
+   ],
+   "doc": "`secret` returns the output of the generic `secret` command\ndefined by the `secret.command` configuration variable with `secret.args` and\n*arg*s with leading and trailing whitespace removed. The output is cached so\nmultiple calls to `secret` with the same *arg*s will only invoke the generic\nsecret command once.",
+   "url": "https://www.chezmoi.io/reference/templates/secret-functions/secret/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "secretJSON",
+   "signature": "secretJSON [arg...]",
+   "params": [
+    "[arg...]"
+   ],
+   "doc": "`secretJSON` returns structured data from the generic `secret`\ncommand defined by the `secret.command` configuration variable\nwith `secret.args` and *arg*s. The output is parsed as JSON. The output is\ncached so multiple calls to `secret` with the same *args* will only invoke the\ngeneric secret command once.",
+   "url": "https://www.chezmoi.io/reference/templates/secret-functions/secretJSON/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "semver",
+   "signature": "semver string → *semver.Version",
+   "params": [
+    "string"
+   ],
+   "doc": "The `semver` function parses a string into a Semantic Version:\n\n```\n$version := semver \"1.2.3-alpha.1+123\"\n```\n\n_If the parser fails, it will cause template execution to halt with an error._\n\nAt this point, `$version` is a pointer to a `Version` object with the following\nproperties:\n\n- `$version.Major`: The major number (`1` above)\n- `$version.Minor`: The minor number (`2` above)\n- `$version.Patch`: The patch number (`3` above)\n- `$version.Prerelease`: The prerelease (`alpha.1` above)\n- `$version.Metadata`: The build metadata (`123` above)\n- `$version.Original`: The original version as a string\n\nAdditionally, you can compare a `Version` to another `version` using the `Compare`\nfunction:\n\n```\nsemver \"1.4.3\" | (semver \"1.2.3\").Compare\n```\n\nThe above will return `-1`.\n\nThe return values are:\n\n- `-1` if the given semver is greater than the semver whose `Compare` method was called\n- `1` if the version who's `Compare` function was called is greater.\n- `0` if they are the same version\n\n(Note that in SemVer, the `Metadata` field is not compared during version\ncomparison operations.)",
+   "url": "https://masterminds.github.io/sprig/semver.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "semverCompare",
+   "signature": "semverCompare string string → bool",
+   "params": [
+    "string",
+    "string"
+   ],
+   "doc": "A more robust comparison function is provided as `semverCompare`. It returns `true` if\nthe constraint matches, or `false` if it does not match. This version supports version ranges:\n\n- `semverCompare \"1.2.3\" \"1.2.3\"` checks for an exact match\n- `semverCompare \"^1.2.0\" \"1.2.3\"` checks that the major and minor versions match, and that the patch \n  number of the second version is _greater than or equal to_ the first parameter.\n\nThe SemVer functions use the [Masterminds semver library](https://github.com/Masterminds/semver),\nfrom the creators of Sprig.",
+   "url": "https://masterminds.github.io/sprig/semver.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "seq",
+   "signature": "seq int... → string",
+   "params": [
+    "int..."
+   ],
+   "doc": "Works like the bash `seq` command.\n* 1 parameter  (end) - will generate all counting integers between 1 and `end` inclusive.\n* 2 parameters (start, end) - will generate all counting integers between `start` and `end` inclusive incrementing or decrementing by 1.\n* 3 parameters (start, step, end) - will generate all counting integers between `start` and `end` inclusive incrementing or decrementing by `step`.\n\n```\nseq 5       => 1 2 3 4 5\nseq -3      => 1 0 -1 -2 -3\nseq 0 2     => 0 1 2\nseq 2 -2    => 2 1 0 -1 -2\nseq 0 2 10  => 0 2 4 6 8 10\nseq 0 -2 -5 => 0 -2 -4\n```",
+   "url": "https://masterminds.github.io/sprig/integer_slice.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "set",
+   "signature": "set map[string]any string any → map[string]any",
+   "params": [
+    "map[string]any",
+    "string",
+    "any"
+   ],
+   "doc": "Use `set` to add a new key/value pair to a dictionary.\n\n```\n$_ := set $myDict \"name4\" \"value4\"\n```\n\nNote that `set` _returns the dictionary_ (a requirement of Go template functions),\nso you may need to trap the value as done above with the `$_` assignment.",
+   "url": "https://masterminds.github.io/sprig/dicts.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "setValueAtPath",
+   "signature": "setValueAtPath path value dict",
+   "params": [
+    "path",
+    "value",
+    "dict"
+   ],
+   "doc": "`setValueAtPath` modifies *dict* to set the value at *path* to *value* and\nreturns *dict*. *path* can be either a string containing a `.`-separated list of\nkeys or a list of keys. The function will create new key/value pairs in *dict*\nif needed.\n\nThis is an alternative to sprig's `set` function with a different\nargument order that supports pipelining.\n\n**Example**\n\n```\n{{ dict | setValueAtPath \"key1\" \"value1\" | setValueAtPath \"key2.nestedKey\" \"value2\" | toJson }}\n{{ dict | setValueAtPath (list \"key2\" \"nestedKey\") \"value2\" | toJson }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/functions/setValueAtPath/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "sha1sum",
+   "signature": "sha1sum string → string",
+   "params": [
+    "string"
+   ],
+   "doc": "The `sha1sum` function receives a string, and computes it's SHA1 digest.\n\n```\nsha1sum \"Hello world!\"\n```",
+   "url": "https://masterminds.github.io/sprig/crypto.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "sha256sum",
+   "signature": "sha256sum string → string",
+   "params": [
+    "string"
+   ],
+   "doc": "The `sha256sum` function receives a string, and computes it's SHA256 digest.\n\n```\nsha256sum \"Hello world!\"\n```\n\nThe above will compute the SHA 256 sum in an \"ASCII armored\" format that is\nsafe to print.",
+   "url": "https://masterminds.github.io/sprig/crypto.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "sha512sum",
+   "signature": "sha512sum string → string",
+   "params": [
+    "string"
+   ],
+   "doc": "The `sha512sum` function receives a string, and computes it's SHA512 digest.\n\n```\nsha512sum \"Hello world!\"\n```\n\nThe above will compute the SHA 512 sum in an \"ASCII armored\" format that is\nsafe to print.",
+   "url": "https://masterminds.github.io/sprig/crypto.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "shellQuote",
+   "signature": "shellQuote string",
+   "params": [
+    "string"
+   ],
+   "doc": "`shellQuote` returns *string* quoted for POSIX shells.\n\n**Example**\n\n```\n#!/bin/sh\n\ncommand {{ shellQuote \"$untrustedArg\" }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/functions/shellQuote/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "shellQuoteList",
+   "signature": "shellQuoteList list",
+   "params": [
+    "list"
+   ],
+   "doc": "`shellQuoteList` returns a list where each element is the corresponding element in\n*list* quoted using `shellQuote`.\n\n**Example**\n\n```\n#!/bin/sh\n\n{{ $args := list \"\" \"$(exec something)\" }}\ncommand {{ $args | shellQuoteList | join \" \" }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/functions/shellQuoteList/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "shuffle",
+   "signature": "shuffle string → string",
+   "params": [
+    "string"
+   ],
+   "doc": "Shuffle a string.\n\n```\nshuffle \"hello\"\n```\n\nThe above will randomize the letters in `hello`, perhaps producing `oelhl`.",
+   "url": "https://masterminds.github.io/sprig/strings.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "slice",
+   "signature": "slice any any... → any",
+   "params": [
+    "any",
+    "any..."
+   ],
+   "doc": "To get partial elements of a list, use `slice list [n] [m]`. It is\nequivalent of `list[n:m]`.\n\n- `slice $myList` returns `[1 2 3 4 5]`. It is same as `myList[:]`.\n- `slice $myList 3` returns `[4 5]`. It is same as `myList[3:]`.\n- `slice $myList 1 3` returns `[2 3]`. It is same as `myList[1:3]`.\n- `slice $myList 0 3` returns `[1 2 3]`. It is same as `myList[:3]`.\n\n`slice` panics if there is a problem while `mustSlice` returns an error to the\ntemplate engine if there is a problem.",
+   "url": "https://masterminds.github.io/sprig/lists.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "snakecase",
+   "signature": "snakecase string → string",
+   "params": [
+    "string"
+   ],
+   "doc": "Convert string from camelCase to snake_case.\n\n```\nsnakecase \"FirstName\"\n```\n\nThis above will produce `first_name`.",
+   "url": "https://masterminds.github.io/sprig/strings.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "sortAlpha",
+   "signature": "sortAlpha any → []string",
+   "params": [
+    "any"
+   ],
+   "doc": "The `sortAlpha` function sorts a list of strings into alphabetical (lexicographical)\norder.\n\nIt does _not_ sort in place, but returns a sorted copy of the list, in keeping\nwith the immutability of lists.",
+   "url": "https://masterminds.github.io/sprig/string_slice.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "split",
+   "signature": "split string string → map[string]string",
+   "params": [
+    "string",
+    "string"
+   ],
+   "doc": "Split a string into a list of strings:\n\n```\nsplitList \"$\" \"foo$bar$baz\"\n```\n\nThe above will return `[foo bar baz]`\n\nThe older `split` function splits a string into a `dict`. It is designed to make\nit easy to use template dot notation for accessing members:\n\n```\n$a := split \"$\" \"foo$bar$baz\"\n```\n\nThe above produces a map with index keys. `{_0: foo, _1: bar, _2: baz}`\n\n```\n$a._0\n```\n\nThe above produces `foo`",
+   "url": "https://masterminds.github.io/sprig/string_slice.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "splitList",
+   "signature": "splitList string string → []string",
+   "params": [
+    "string",
+    "string"
+   ],
+   "doc": "Split a string into a list of strings:\n\n```\nsplitList \"$\" \"foo$bar$baz\"\n```\n\nThe above will return `[foo bar baz]`\n\nThe older `split` function splits a string into a `dict`. It is designed to make\nit easy to use template dot notation for accessing members:\n\n```\n$a := split \"$\" \"foo$bar$baz\"\n```\n\nThe above produces a map with index keys. `{_0: foo, _1: bar, _2: baz}`\n\n```\n$a._0\n```\n\nThe above produces `foo`",
+   "url": "https://masterminds.github.io/sprig/string_slice.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "splitn",
+   "signature": "splitn string int string → map[string]string",
+   "params": [
+    "string",
+    "int",
+    "string"
+   ],
+   "doc": "`splitn` function splits a string into a `dict`. It is designed to make\nit easy to use template dot notation for accessing members:\n\n```\n$a := splitn \"$\" 2 \"foo$bar$baz\"\n```\n\nThe above produces a map with index keys. `{_0: foo, _1: bar$baz}`\n\n```\n$a._0\n```\n\nThe above produces `foo`",
+   "url": "https://masterminds.github.io/sprig/string_slice.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "squote",
+   "signature": "squote any... → string",
+   "params": [
+    "any..."
+   ],
+   "doc": "These functions wrap a string in double quotes (`quote`) or single quotes\n(`squote`).",
+   "url": "https://masterminds.github.io/sprig/strings.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "stat",
+   "signature": "stat name",
+   "params": [
+    "name"
+   ],
+   "doc": "`stat` runs `os.Stat` on *name*. If *name* exists it returns structured\ndata. If *name* does not exist then it returns a false value. If `os.Stat`\nreturns any other error then it raises an error. The structured value returned\nif *name* exists contains the fields `name`, `size`, `mode`, `perm`, `modTime`,\n    `isDir`, and `type`.\n\n`stat` is not hermetic: its return value depends on the state of the file system\nat the moment the template is executed. Exercise caution when using it in your\ntemplates.\n\n**Example**\n\n```\n{{ if stat (joinPath .chezmoi.homeDir \".pyenv\") }}\n# ~/.pyenv exists\n{{ end }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/functions/stat/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "stdinIsATTY",
+   "signature": "stdinIsATTY",
+   "doc": "`stdinIsATTY` returns `true` if chezmoi's standard input is a TTY. It is\nprimarily useful for determining whether `prompt*` functions should be called in\na config file template or if a default value should be used instead.\n\n**Example**\n\n```\n{{ $email := \"\" }}\n{{ if stdinIsATTY }}\n{{   $email = promptString \"email\" }}\n{{ else }}\n{{   $email = \"user@example.com\" }}\n{{ end }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/functions/stdinIsATTY/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "sub",
+   "signature": "sub any any → int64",
+   "params": [
+    "any",
+    "any"
+   ],
+   "doc": "To subtract, use `sub`",
+   "url": "https://masterminds.github.io/sprig/math.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "subf",
+   "signature": "subf any any... → float64",
+   "params": [
+    "any",
+    "any..."
+   ],
+   "doc": "To subtract, use `subf`\n\nThis is equivalent to `7.5 - 2 - 3` and will return `2.5`:\n\n```\nsubf 7.5 2 3\n```",
+   "url": "https://masterminds.github.io/sprig/mathf.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "substr",
+   "signature": "substr int int string → string",
+   "params": [
+    "int",
+    "int",
+    "string"
+   ],
+   "doc": "Get a substring from a string. It takes three parameters:\n\n- start (int)\n- end (int)\n- string (string)\n\n```\nsubstr 0 5 \"hello world\"\n```\n\nThe above returns `hello`",
+   "url": "https://masterminds.github.io/sprig/strings.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "swapcase",
+   "signature": "swapcase string → string",
+   "params": [
+    "string"
+   ],
+   "doc": "Swap the case of a string using a word based algorithm.\n\nConversion algorithm:\n\n- Upper case character converts to Lower case\n- Title case character converts to Lower case\n- Lower case character after Whitespace or at start converts to Title case\n- Other Lower case character converts to Upper case\n- Whitespace is defined by unicode.IsSpace(char)\n\n```\nswapcase \"This Is A.Test\"\n```\n\nThis above will produce `tHIS iS a.tEST`.",
+   "url": "https://masterminds.github.io/sprig/strings.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "ternary",
+   "signature": "ternary any any bool → any",
+   "params": [
+    "any",
+    "any",
+    "bool"
+   ],
+   "doc": "The `ternary` function takes two values, and a test value. If the test value is\ntrue, the first value will be returned. If the test value is empty, the second\nvalue will be returned. This is similar to the c ternary operator.",
+   "url": "https://masterminds.github.io/sprig/defaults.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "title",
+   "signature": "title string → string",
+   "params": [
+    "string"
+   ],
+   "doc": "Convert to title case:\n\n```\ntitle \"hello world\"\n```\n\nThe above returns `Hello World`",
+   "url": "https://masterminds.github.io/sprig/strings.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "toDate",
+   "signature": "toDate string string → time.Time",
+   "params": [
+    "string",
+    "string"
+   ],
+   "doc": "`toDate` converts a string to a date. The first argument is the date layout and\nthe second the date string. If the string can't be convert it returns the zero\nvalue.\n`mustToDate` will return an error in case the string cannot be converted.\n\nThis is useful when you want to convert a string date to another format\n(using pipe). The example below converts \"2017-12-31\" to \"31/12/2017\".\n\n```\ntoDate \"2006-01-02\" \"2017-12-31\" | date \"02/01/2006\"\n```",
+   "url": "https://masterminds.github.io/sprig/date.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "toDecimal",
+   "signature": "toDecimal any → int64",
+   "params": [
+    "any"
+   ],
+   "doc": "Given a unix octal permission, produce a decimal.\n\n```\n\"0777\" | toDecimal\n```\n\nThe above converts `0777` to `511` and returns the value as an int64.",
+   "url": "https://masterminds.github.io/sprig/conversion.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "toIni",
+   "signature": "toIni value",
+   "params": [
+    "value"
+   ],
+   "doc": "`toIni` returns the ini representation of *value*, which must be a dict.\n\n**Example**\n\n```\n{{ dict \"key\" \"value\" \"section\" (dict \"subkey\" \"subvalue\") | toIni }}\n```\n\n**Warning**\n\nThe ini format is not well defined, and the particular variant generated\nby `toIni` might not be suitable for you.",
+   "url": "https://www.chezmoi.io/reference/templates/functions/toIni/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "toJson",
+   "signature": "toJson any → string",
+   "params": [
+    "any"
+   ],
+   "doc": "The `toJson` function encodes an item into a JSON string. If the item cannot be converted to JSON the function will return an empty string.\n`mustToJson` will return an error in case the item cannot be encoded in JSON.\n\n```\ntoJson .Item\n```\n\nThe above returns JSON string representation of `.Item`.",
+   "url": "https://masterminds.github.io/sprig/defaults.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "toPrettyJson",
+   "signature": "toPrettyJson [indent] value",
+   "params": [
+    "[indent]",
+    "value"
+   ],
+   "doc": "`toPrettyJson` returns the JSON representation of *value*. The optional *indent*\nspecifies how much nested elements are indented relative to their parent.\n*indent* defaults to two spaces.\n\n**Examples**\n\n```\n{{ dict \"a\" (dict \"b\" \"c\") | toPrettyJson \"\\t\" }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/functions/toPrettyJson/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "toRawJson",
+   "signature": "toRawJson any → string",
+   "params": [
+    "any"
+   ],
+   "doc": "The `toRawJson` function encodes an item into JSON string with HTML characters unescaped.\n\n```\ntoRawJson .Item\n```\n\nThe above returns unescaped JSON string representation of `.Item`.",
+   "url": "https://masterminds.github.io/sprig/defaults.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "toString",
+   "signature": "toString value",
+   "params": [
+    "value"
+   ],
+   "doc": "`toString` returns the string representation of *value*. Notably, if *value* is\na pointer, then it is safely dereferenced. If *value* is a nil pointer, then\n`toString` returns the string representation of the zero value of the pointee's\ntype.",
+   "url": "https://www.chezmoi.io/reference/templates/functions/toString/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "toStrings",
+   "signature": "toStrings [value...]",
+   "params": [
+    "[value...]"
+   ],
+   "doc": "`toStrings` converts each argument to a string and returns the list of strings.",
+   "url": "https://www.chezmoi.io/reference/templates/functions/toStrings/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "toToml",
+   "signature": "toToml value",
+   "params": [
+    "value"
+   ],
+   "doc": "`toToml` returns the TOML representation of *value*.\n\n**Example**\n\n```\n{{ dict \"key\" \"value\" | toToml }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/functions/toToml/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "toYaml",
+   "signature": "toYaml value",
+   "params": [
+    "value"
+   ],
+   "doc": "`toYaml` returns the YAML representation of *value*.\n\n**Example**\n\n```\n{{ dict \"key\" \"value\" | toYaml }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/functions/toYaml/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "trim",
+   "signature": "trim string → string",
+   "params": [
+    "string"
+   ],
+   "doc": "The `trim` function removes space from either side of a string:\n\n```\ntrim \"   hello    \"\n```\n\nThe above produces `hello`",
+   "url": "https://masterminds.github.io/sprig/strings.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "trimAll",
+   "signature": "trimAll string string → string",
+   "params": [
+    "string",
+    "string"
+   ],
+   "doc": "Remove given characters from the front or back of a string:\n\n```\ntrimAll \"$\" \"$5.00\"\n```\n\nThe above returns `5.00` (as a string).",
+   "url": "https://masterminds.github.io/sprig/strings.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "trimPrefix",
+   "signature": "trimPrefix string string → string",
+   "params": [
+    "string",
+    "string"
+   ],
+   "doc": "Trim just the prefix from a string:\n\n```\ntrimPrefix \"-\" \"-hello\"\n```\n\nThe above returns `hello`",
+   "url": "https://masterminds.github.io/sprig/strings.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "trimSuffix",
+   "signature": "trimSuffix string string → string",
+   "params": [
+    "string",
+    "string"
+   ],
+   "doc": "Trim just the suffix from a string:\n\n```\ntrimSuffix \"-\" \"hello-\"\n```\n\nThe above returns `hello`",
+   "url": "https://masterminds.github.io/sprig/strings.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "trimall",
+   "signature": "trimall string string → string",
+   "params": [
+    "string",
+    "string"
+   ],
+   "origin": "sprig"
+  },
+  {
+   "name": "trunc",
+   "signature": "trunc int string → string",
+   "params": [
+    "int",
+    "string"
+   ],
+   "doc": "Truncate a string (and add no suffix)\n\n```\ntrunc 5 \"hello world\"\n```\n\nThe above produces `hello`.\n\n```\ntrunc -5 \"hello world\"\n```\n\nThe above produces `world`.",
+   "url": "https://masterminds.github.io/sprig/strings.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "tuple",
+   "signature": "tuple any... → []any",
+   "params": [
+    "any..."
+   ],
+   "origin": "sprig"
+  },
+  {
+   "name": "typeIs",
+   "signature": "typeIs string any → bool",
+   "params": [
+    "string",
+    "any"
+   ],
+   "origin": "sprig"
+  },
+  {
+   "name": "typeIsLike",
+   "signature": "typeIsLike string any → bool",
+   "params": [
+    "string",
+    "any"
+   ],
+   "origin": "sprig"
+  },
+  {
+   "name": "typeOf",
+   "signature": "typeOf any → string",
+   "params": [
+    "any"
+   ],
+   "origin": "sprig"
+  },
+  {
+   "name": "uniq",
+   "signature": "uniq any → []any",
+   "params": [
+    "any"
+   ],
+   "doc": "Generate a list with all of the duplicates removed.\n\n```\nlist 1 1 1 2 | uniq\n```\n\nThe above would produce `[1 2]`\n\n`uniq` panics if there is a problem while `mustUniq` returns an error to the\ntemplate engine if there is a problem.",
+   "url": "https://masterminds.github.io/sprig/lists.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "unixEpoch",
+   "signature": "unixEpoch time.Time → string",
+   "params": [
+    "time.Time"
+   ],
+   "doc": "Returns the seconds since the unix epoch for a `time.Time`.\n\n```\nnow | unixEpoch\n```",
+   "url": "https://masterminds.github.io/sprig/date.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "unset",
+   "signature": "unset map[string]any string → map[string]any",
+   "params": [
+    "map[string]any",
+    "string"
+   ],
+   "doc": "Given a map and a key, delete the key from the map.\n\n```\n$_ := unset $myDict \"name4\"\n```\n\nAs with `set`, this returns the dictionary.\n\nNote that if the key is not found, this operation will simply return. No error\nwill be generated.",
+   "url": "https://masterminds.github.io/sprig/dicts.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "until",
+   "signature": "until int → []int",
+   "params": [
+    "int"
+   ],
+   "doc": "The `until` function builds a range of integers.\n\n```\nuntil 5\n```\n\nThe above generates the list `[0, 1, 2, 3, 4]`.\n\nThis is useful for looping with `range $i, $e := until 5`.",
+   "url": "https://masterminds.github.io/sprig/integer_slice.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "untilStep",
+   "signature": "untilStep int int int → []int",
+   "params": [
+    "int",
+    "int",
+    "int"
+   ],
+   "doc": "Like `until`, `untilStep` generates a list of counting integers. But it allows\nyou to define a start, stop, and step:\n\n```\nuntilStep 3 6 2\n```\n\nThe above will produce `[3 5]` by starting with 3, and adding 2 until it is equal\nor greater than 6. This is similar to Python's `range` function.",
+   "url": "https://masterminds.github.io/sprig/integer_slice.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "untitle",
+   "signature": "untitle string → string",
+   "params": [
+    "string"
+   ],
+   "doc": "Remove title casing. `untitle \"Hello World\"` produces `hello world`.",
+   "url": "https://masterminds.github.io/sprig/strings.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "upper",
+   "signature": "upper string → string",
+   "params": [
+    "string"
+   ],
+   "doc": "Convert the entire string to uppercase:\n\n```\nupper \"hello\"\n```\n\nThe above returns `HELLO`",
+   "url": "https://masterminds.github.io/sprig/strings.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "urlJoin",
+   "signature": "urlJoin map[string]any → string",
+   "params": [
+    "map[string]any"
+   ],
+   "doc": "Joins map (produced by `urlParse`) to produce URL string\n\n```\nurlJoin (dict \"fragment\" \"fragment\" \"host\" \"host:80\" \"path\" \"/path\" \"query\" \"query\" \"scheme\" \"http\")\n```\n\nThe above returns the following string:\n```\nproto://host:80/path?query#fragment\n```",
+   "url": "https://masterminds.github.io/sprig/url.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "urlParse",
+   "signature": "urlParse string → map[string]any",
+   "params": [
+    "string"
+   ],
+   "doc": "Parses string for URL and produces dict with URL parts\n\n```\nurlParse \"http://admin:secret@server.com:8080/api?list=false#anchor\"\n```\n\nThe above returns a dict, containing URL object:\n```yaml\nscheme:   'http'\nhost:     'server.com:8080'\npath:     '/api'\nquery:    'list=false'\nopaque:   nil\nfragment: 'anchor'\nuserinfo: 'admin:secret'\n```\n\nFor more info, check https://golang.org/pkg/net/url/#URL",
+   "url": "https://masterminds.github.io/sprig/url.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "uuidv4",
+   "signature": "uuidv4 → string",
+   "origin": "sprig"
+  },
+  {
+   "name": "values",
+   "signature": "values map[string]any → []any",
+   "params": [
+    "map[string]any"
+   ],
+   "doc": "The `values` function is similar to `keys`, except it returns a new `list` with\nall the values of the source `dict` (only one dictionary is supported).\n\n```\n$vals := values $myDict\n```\n\nThe above returns `list[\"value1\", \"value2\", \"value 3\"]`. Note that the `values`\nfunction gives no guarantees about the result ordering- if you care about this,\nthen use `sortAlpha`.",
+   "url": "https://masterminds.github.io/sprig/dicts.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "vault",
+   "signature": "vault key",
+   "params": [
+    "key"
+   ],
+   "doc": "`vault` returns structured data from Vault using the Vault CLI\n(`vault`). *key* is passed to `vault kv get -format=json $KEY` and the output\nfrom `vault` is parsed as JSON. The output from `vault` is cached so calling\n`vault` multiple times with the same *key* will only invoke `vault` once.\n\n**Example**\n\n```\n{{ (vault \"$KEY\").data.data.password }}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/vault-functions/vault/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "warnf",
+   "signature": "warnf format [arg...]",
+   "params": [
+    "format",
+    "[arg...]"
+   ],
+   "doc": "`warnf` prints a message to stderr prefixed by `chezmoi: warning:` and returns\nthe empty string. *format* is interpreted as a printf-style format string\nwith the given *arg*s.",
+   "url": "https://www.chezmoi.io/reference/templates/functions/warnf/",
+   "origin": "chezmoi"
+  },
+  {
+   "name": "without",
+   "signature": "without any any... → []any",
+   "params": [
+    "any",
+    "any..."
+   ],
+   "doc": "The `without` function filters items out of a list.\n\n```\nwithout $myList 3\n```\n\nThe above would produce `[1 2 4 5]`\n\nWithout can take more than one filter:\n\n```\nwithout $myList 1 3 5\n```\n\nThat would produce `[2 4]`\n\n`without` panics if there is a problem while `mustWithout` returns an error to the\ntemplate engine if there is a problem.",
+   "url": "https://masterminds.github.io/sprig/lists.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "wrap",
+   "signature": "wrap int string → string",
+   "params": [
+    "int",
+    "string"
+   ],
+   "doc": "Wrap text at a given column count:\n\n```\nwrap 80 $someText\n```\n\nThe above will wrap the string in `$someText` at 80 columns.",
+   "url": "https://masterminds.github.io/sprig/strings.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "wrapWith",
+   "signature": "wrapWith int string string → string",
+   "params": [
+    "int",
+    "string",
+    "string"
+   ],
+   "doc": "`wrapWith` works as `wrap`, but lets you specify the string to wrap with.\n(`wrap` uses `\\n`)\n\n```\nwrapWith 5 \"\\t\" \"Hello World\"\n```\n\nThe above produces `hello world` (where the whitespace is an ASCII tab\ncharacter)",
+   "url": "https://masterminds.github.io/sprig/strings.html",
+   "origin": "sprig"
+  },
+  {
+   "name": "writeToStdout",
+   "signature": "writeToStdout string...",
+   "params": [
+    "string..."
+   ],
+   "doc": "`writeToStdout` writes each *string* to stdout.\n\n**Example**\n\n```text\n{{- writeToStdout \"Hello, world\\n\" -}}\n```",
+   "url": "https://www.chezmoi.io/reference/templates/init-functions/writeToStdout/",
+   "origin": "chezmoi",
+   "init": true
+  }
+ ],
+ "variables": [
+  {
+   "name": ".chezmoi.arch",
+   "type": "string",
+   "doc": "Architecture, e.g. `amd64`, `arm`, etc. as returned by runtime.GOARCH"
+  },
+  {
+   "name": ".chezmoi.args",
+   "type": "[]string",
+   "doc": "The arguments passed to the `chezmoi` command, starting with the program command"
+  },
+  {
+   "name": ".chezmoi.cacheDir",
+   "type": "string",
+   "doc": "The cache directory"
+  },
+  {
+   "name": ".chezmoi.config",
+   "type": "object",
+   "doc": "The configuration, as read from the config file"
+  },
+  {
+   "name": ".chezmoi.configFile",
+   "type": "string",
+   "doc": "The path to the configuration file used by chezmoi"
+  },
+  {
+   "name": ".chezmoi.destDir",
+   "type": "string",
+   "doc": "The destination directory"
+  },
+  {
+   "name": ".chezmoi.executable",
+   "type": "string",
+   "doc": "The path to the `chezmoi` executable, if available"
+  },
+  {
+   "name": ".chezmoi.flags",
+   "type": "object",
+   "doc": "Selected flags passed to the `chezmoi` command"
+  },
+  {
+   "name": ".chezmoi.fqdnHostname",
+   "type": "string",
+   "doc": "The fully-qualified domain name hostname of the machine chezmoi is running on"
+  },
+  {
+   "name": ".chezmoi.gid",
+   "type": "string",
+   "doc": "The primary group ID"
+  },
+  {
+   "name": ".chezmoi.group",
+   "type": "string",
+   "doc": "The group of the user running chezmoi"
+  },
+  {
+   "name": ".chezmoi.homeDir",
+   "type": "string",
+   "doc": "The home directory of the user running chezmoi (with forward slashes as the path separator)"
+  },
+  {
+   "name": ".chezmoi.hostname",
+   "type": "string",
+   "doc": "The hostname of the machine chezmoi is running on, up to the first `.`"
+  },
+  {
+   "name": ".chezmoi.kernel",
+   "type": "object",
+   "doc": "Contains information from `/proc/sys/kernel`. Linux only, useful for detecting specific kernels (e.g. Microsoft's WSL kernel)"
+  },
+  {
+   "name": ".chezmoi.os",
+   "type": "string",
+   "doc": "Operating system, e.g. `darwin`, `linux`, etc. as returned by runtime.GOOS"
+  },
+  {
+   "name": ".chezmoi.osRelease",
+   "type": "object",
+   "doc": "The information from `/etc/os-release`, Linux only, run `chezmoi data` to see its output"
+  },
+  {
+   "name": ".chezmoi.pathListSeparator",
+   "type": "string",
+   "doc": "The path list separator, typically `;` on Windows and `:` on other systems. Used to separate paths in environment variables. i.e., `/bin:/sbin:/usr/bin`"
+  },
+  {
+   "name": ".chezmoi.pathSeparator",
+   "type": "string",
+   "doc": "The path separator, typically `\\` on windows and `/` on unix. Used to separate files and directories in a path. i.e., `c:\\see\\dos\\run`"
+  },
+  {
+   "name": ".chezmoi.rawHomeDir",
+   "type": "string",
+   "doc": "The home directory of the user running chezmoi (with backslashes as the path separator on Windows)"
+  },
+  {
+   "name": ".chezmoi.sourceDir",
+   "type": "string",
+   "doc": "The source directory"
+  },
+  {
+   "name": ".chezmoi.sourceFile",
+   "type": "string",
+   "doc": "The path of the template relative to the source directory"
+  },
+  {
+   "name": ".chezmoi.targetFile",
+   "type": "string",
+   "doc": "The absolute path of the target file for the template"
+  },
+  {
+   "name": ".chezmoi.uid",
+   "type": "string",
+   "doc": "The user ID"
+  },
+  {
+   "name": ".chezmoi.username",
+   "type": "string",
+   "doc": "The username of the user running chezmoi"
+  },
+  {
+   "name": ".chezmoi.version.builtBy",
+   "type": "string",
+   "doc": "The program that built the `chezmoi` executable, if set"
+  },
+  {
+   "name": ".chezmoi.version.commit",
+   "type": "string",
+   "doc": "The git commit at which the `chezmoi` executable was built, if set"
+  },
+  {
+   "name": ".chezmoi.version.date",
+   "type": "string",
+   "doc": "The timestamp at which the `chezmoi` executable was built, if set"
+  },
+  {
+   "name": ".chezmoi.version.version",
+   "type": "string",
+   "doc": "The version of chezmoi"
+  },
+  {
+   "name": ".chezmoi.windowsVersion",
+   "type": "object",
+   "doc": "Windows version information, if running on Windows"
+  },
+  {
+   "name": ".chezmoi.workingTree",
+   "type": "string",
+   "doc": "The working tree of the source directory"
+  }
+ ]
+}

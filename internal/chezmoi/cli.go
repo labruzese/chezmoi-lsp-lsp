@@ -1,0 +1,142 @@
+package chezmoi
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os/exec"
+	"strings"
+	"sync"
+	"time"
+)
+
+// Env is what is known about the source tree a template belongs to.
+type Env struct {
+	Root Root
+	// Data is the template data, or nil if it is unknown.
+	Data map[string]any
+}
+
+// CLI runs the chezmoi binary. Only Preview ever executes a template.
+type CLI struct {
+	// Path is the binary to run; empty disables the CLI.
+	Path string
+	// Logf reports problems. It never receives template data.
+	Logf func(format string, args ...any)
+
+	mu     sync.Mutex
+	source *string // result of "chezmoi source-path"
+	cache  map[string]cached
+}
+
+type cached struct {
+	data map[string]any
+	at   time.Time
+}
+
+const (
+	queryTimeout   = 10 * time.Second
+	previewTimeout = 30 * time.Second
+	dataTTL        = time.Minute
+)
+
+// run executes chezmoi without a terminal, so that nothing it starts can
+// prompt over the editor's screen.
+func (c *CLI) run(ctx context.Context, stdin string, args ...string) (stdout, stderr string, err error) {
+	cmd := exec.CommandContext(ctx, c.Path, append([]string{"--no-tty", "--no-pager", "--color=false"}, args...)...)
+	var out, errOut bytes.Buffer
+	cmd.Stdin, cmd.Stdout, cmd.Stderr = strings.NewReader(stdin), &out, &errOut
+	cmd.WaitDelay = time.Second
+	detach(cmd)
+	err = cmd.Run()
+	if ctx.Err() != nil {
+		err = ctx.Err()
+	}
+	return out.String(), errOut.String(), err
+}
+
+// Env returns the environment of the file at path. It may take seconds. fresh
+// ignores cached data.
+func (c *CLI) Env(path string, fresh bool) Env {
+	root := FindRoot(path)
+	if c.Path == "" {
+		return Env{Root: root}
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	ctx, cancel := context.WithTimeout(context.Background(), queryTimeout)
+	defer cancel()
+
+	if c.source == nil {
+		out, _, err := c.run(ctx, "", "source-path")
+		dir := strings.TrimSpace(out)
+		if err != nil {
+			c.Logf("chezmoi source-path: %v", err)
+			dir = ""
+		}
+		c.source = &dir
+	}
+	args := []string{"data", "--format=json"}
+	key := ""
+	switch {
+	case *c.source != "" && Within(*c.source, path):
+		root = Root{Dir: *c.source, Special: true}
+	case root.Special:
+		key = root.Source
+		args = append([]string{"--source", root.Source}, args...)
+	}
+	if e, ok := c.cache[key]; ok && !fresh && time.Since(e.at) < dataTTL {
+		return Env{root, e.data}
+	}
+	out, _, err := c.run(ctx, "", args...)
+	var data map[string]any
+	if err == nil {
+		dec := json.NewDecoder(strings.NewReader(out))
+		dec.UseNumber()
+		if err = dec.Decode(&data); err != nil {
+			// The decoder's message can quote the input, which is private.
+			err = errors.New("invalid output")
+			data = nil
+		}
+	}
+	if err != nil {
+		// stderr may mention values, so only the exit status is logged.
+		c.Logf("chezmoi data: %v", err)
+	}
+	if c.cache == nil {
+		c.cache = map[string]cached{}
+	}
+	c.cache[key] = cached{data, time.Now()}
+	return Env{root, data}
+}
+
+// Preview renders text with "chezmoi execute-template". This runs whatever
+// the template asks for, including password managers and commands.
+func (c *CLI) Preview(ctx context.Context, env Env, config bool, text string) (string, error) {
+	if c.Path == "" {
+		return "", errors.New("chezmoi is not available")
+	}
+	ctx, cancel := context.WithTimeout(ctx, previewTimeout)
+	defer cancel()
+	var args []string
+	if env.Root.Special && env.Root.Source != "" {
+		args = append(args, "--source", env.Root.Source)
+	}
+	args = append(args, "execute-template")
+	if config {
+		args = append(args, "--init")
+	}
+	out, stderr, err := c.run(ctx, text, args...)
+	if errors.Is(err, context.DeadlineExceeded) {
+		return "", fmt.Errorf("timed out after %v", previewTimeout)
+	}
+	if err != nil {
+		if msg := strings.TrimSpace(stderr); msg != "" {
+			return "", errors.New(msg)
+		}
+		return "", err
+	}
+	return out, nil
+}
