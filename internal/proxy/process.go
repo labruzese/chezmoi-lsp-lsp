@@ -8,6 +8,9 @@ import (
 	"github.com/labruzese/chezmoi-lsp-lsp/internal/jsonrpc"
 )
 
+// exitGrace is how long a server may take to exit before it is killed.
+const exitGrace = 2 * time.Second
+
 // process is a running language server.
 type process struct {
 	cmd    *exec.Cmd

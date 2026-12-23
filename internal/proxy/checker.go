@@ -45,6 +45,8 @@ type checker struct {
 	// report delivers a result, failed the end of the checker.
 	report func(checkResult)
 	failed func(error)
+	// stopped is called when the checker's process is gone.
+	stopped func()
 
 	mu     sync.Mutex
 	jobs   map[string]*checkJob // by document URI
@@ -119,8 +121,9 @@ func (c *checker) run() {
 			for range c.messages {
 			}
 		}()
-		c.proc.stop(2 * time.Second)
+		c.proc.stop(exitGrace)
 	}
+	c.stopped()
 	if err != nil {
 		c.failed(err)
 	}

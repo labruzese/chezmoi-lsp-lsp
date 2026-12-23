@@ -3,9 +3,12 @@ package proxy
 import (
 	"encoding/json"
 	"os"
+	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/labruzese/chezmoi-lsp-lsp/internal/jsonrpc"
 	"github.com/labruzese/chezmoi-lsp-lsp/internal/lang"
@@ -27,6 +30,9 @@ var fakeWords = regexp.MustCompile(`BAD|WARN|x{4,}`)
 // In "lua" mode it behaves like lua-language-server: silent about clean files
 // and unchanged results, but with a diagnostic request that acts as a barrier.
 func fakeServer(mode string) {
+	if dir := os.Getenv("FAKE_PIDS"); dir != "" {
+		os.WriteFile(filepath.Join(dir, strconv.Itoa(os.Getpid())), nil, 0o644)
+	}
 	out := jsonrpc.NewWriter(os.Stdout)
 	in := jsonrpc.NewReader(os.Stdin)
 	type doc struct {
@@ -61,6 +67,9 @@ func fakeServer(mode string) {
 
 	for {
 		m, err := in.Read()
+		if mode == "stubborn" && (err != nil || m.Method == "exit") {
+			time.Sleep(time.Minute)
+		}
 		if err != nil {
 			return
 		}

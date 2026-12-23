@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/labruzese/chezmoi-lsp-lsp/internal/chezmoi"
@@ -85,6 +86,7 @@ type Server struct {
 
 	checker       *checker
 	checkerFailed bool
+	checkers      sync.WaitGroup // all that still have a process
 
 	lastCompletion *snapshot
 	shutdown       bool
@@ -160,8 +162,9 @@ func (s *Server) Run(in io.Reader, out io.Writer) int {
 	s.stopChecker()
 	if s.child != nil {
 		s.child.send(jsonrpc.Notification("exit", nil))
-		s.child.stop(2 * time.Second)
+		s.child.stop(exitGrace)
 	}
+	s.checkers.Wait() // or its process would outlive this one
 	s.client.Close()
 	select {
 	case <-s.client.Done():
@@ -685,6 +688,8 @@ func (s *Server) startChecker() {
 		})
 	}
 	s.checker = c
+	s.checkers.Add(1)
+	c.stopped = s.checkers.Done
 	c.start()
 }
 

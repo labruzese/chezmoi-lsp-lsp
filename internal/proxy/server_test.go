@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -456,6 +457,32 @@ func TestHangingShutdown(t *testing.T) {
 		}
 	case <-time.After(10 * time.Second):
 		t.Error("did not exit")
+	}
+}
+
+// TestNoOrphans checks that both copies of a server that ignores every request
+// to exit are gone when the session ends.
+func TestNoOrphans(t *testing.T) {
+	t.Parallel()
+	pids := t.TempDir()
+	e := startEditor(t, "", Options{Command: []string{"env", "FAKE_PIDS=" + pids, "FAKE_SERVER=stubborn", os.Args[0]}})
+	e.open("file:///p/a.sh.tmpl", "sh", branches)
+	e.diagnostics("file:///p/a.sh.tmpl", "0:0 WARN", "0:5 BAD", "2:0 BAD", "4:0 WARN", "7:0 WARN")
+	e.in.Close()
+	select {
+	case <-e.code:
+	case <-time.After(10 * time.Second):
+		t.Fatal("did not exit")
+	}
+	entries, _ := os.ReadDir(pids)
+	if len(entries) != 2 {
+		t.Errorf("%d servers were started, want 2", len(entries))
+	}
+	for _, entry := range entries {
+		if exec.Command("kill", "-0", entry.Name()).Run() == nil {
+			t.Errorf("server %s is still running", entry.Name())
+			exec.Command("kill", "-9", entry.Name()).Run()
+		}
 	}
 }
 
